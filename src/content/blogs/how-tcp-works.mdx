@@ -1,0 +1,330 @@
+---
+title: "How TCP Works"
+description: "A practical tour of TCP: how a three-way handshake opens a connection, how sequence numbers and ACKs turn unreliable packets into an ordered byte stream, and how flow control and congestion control keep it stable."
+pubDate: 2026-12-18
+tags: ["networking", "systems", "tcp", "backend"]
+draft: false
+---
+
+import Note from '../../components/mdx/Note.astro';
+import TcpHandshakeDemo from '../../components/TcpHandshakeDemo.astro';
+
+Every time you load a page, run `git push`, or call an API, something underneath is
+making an unreliable network feel boringly reliable. IP does its best to move packets
+between hosts, but it makes no promises: packets can be dropped, duplicated, delayed,
+or delivered out of order. **TCP (Transmission Control Protocol)** is the layer that
+turns that best-effort delivery into a reliable, ordered stream of bytes.
+
+This post walks through what TCP actually does: how connections are opened, how bytes
+are numbered and acknowledged, how the sender avoids drowning the receiver or the
+network, and how connections are closed. At the end, we'll inspect a real connection
+with ordinary Linux tools and a few lines of Go.
+
+## What TCP promises
+
+TCP sits directly above IP and gives an application a **full-duplex byte stream**
+between two endpoints. It aims to provide:
+
+- **Reliability** — bytes that are sent are eventually either delivered or the
+  connection fails; lost data is retransmitted.
+- **Ordering** — bytes arrive at the application in the order they were sent, even if
+  packets arrive out of order on the wire.
+- **Flow control** — a fast sender cannot overflow a slow receiver's buffer.
+- **Congestion control** — a sender backs off when the network is overloaded instead
+  of making the problem worse.
+- **Connection management** — both sides agree on starting sequence numbers and keep
+  track of connection state.
+
+It's just as useful to remember what TCP does **not** give you:
+
+- **No message boundaries.** TCP is a stream, not a sequence of messages. One
+  `write()` of 100 bytes might be delivered in one read, two reads, or a dozen. You
+  need an application protocol (length prefixes, newline-delimited JSON, HTTP/2
+  framing, etc.) to recover boundaries.
+- **No latency guarantee.** Reliable does not mean fast. TCP will wait, retransmit,
+  and slow down when it has to.
+- **No encryption.** TCP is not TLS. Anyone on the path can read or modify a raw TCP
+  stream; TLS runs on top of TCP when you need confidentiality and integrity.
+
+The TCP header carries the state needed for all of this. The important fields are the
+source and destination ports, the **sequence number**, the **acknowledgement number**,
+flag bits (`SYN`, `ACK`, `FIN`, `RST`, `PSH`, `URG`), the **receive window**, the
+checksum, and options such as Maximum Segment Size (MSS), window scaling, and Selective
+ACK (SACK).
+
+## Opening a connection: the three-way handshake
+
+Before any application data flows, both sides need to agree on an initial sequence
+number and confirm that packets can travel in both directions. That is the job of the
+three-way handshake.
+
+<TcpHandshakeDemo />
+
+The sequence is small but each step matters:
+
+1. **SYN** — the client picks an initial sequence number (ISN), say `1000`, and sends
+   a `SYN` segment. The client enters `SYN-SENT`.
+2. **SYN-ACK** — the server replies with its own ISN, say `5000`, and acknowledges the
+   client's `SYN` by sending `ack = 1001`. The `+1` is important: a `SYN` flag consumes
+   one sequence number even though it carries no application data. The server enters
+   `SYN-RECEIVED`.
+3. **ACK** — the client acknowledges the server's `SYN` with `ack = 5001`. The client
+   enters `ESTABLISHED`, and once this `ACK` reaches the server, the server does too.
+
+<Note>
+  The sequence numbers in the diagram are **relative**. Real stacks choose random
+  initial sequence numbers to make old duplicate segments less likely to be mistaken
+  for new ones. Packet captures often display relative numbers starting at 1 so they
+  are easier to read.
+</Note>
+
+Why three messages instead of two? Both sides need to agree on *both* initial sequence
+numbers, and both sides need evidence that the path works in both directions. A
+two-way exchange would leave one side unsure whether the other actually received its
+SYN-ACK. The third message also protects against an old, delayed SYN from a previous
+connection arriving and creating a half-open ghost connection.
+
+## Bytes, segments, and sequence numbers
+
+TCP does not number packets. It numbers **bytes**. Conceptually, each direction of a
+connection is a stream where every byte has a position. The sequence number in a
+segment is the position of the first data byte in that segment.
+
+Using the earlier example, the client's `SYN` used sequence number `1000`, so its first
+data byte starts at `1001`. If the client sends the five-byte string `"hello"`, that
+segment carries `seq = 1001` and covers bytes `1001` through `1005`. The server
+acknowledges with `ack = 1006`, which means: *"I have every byte up to 1005. The next
+byte I expect is 1006."*
+
+Acknowledgements are **cumulative**. If segments arrive out of order, the receiver
+buffers the later ones and keeps acknowledging the last contiguous byte it has. Once a
+gap is filled, a single ACK can cover everything. That's simple and robust, and it
+also explains why a lost segment can stall the stream even when later segments arrived
+fine.
+
+The TCP stack chops the byte stream into **segments** based on the path's MSS (roughly
+the largest payload that fits in one IP packet without fragmentation — commonly around
+1460 bytes over Ethernet) and on congestion/flow control limits. The application never
+sees these boundaries.
+
+## Retransmission: what happens when a packet disappears
+
+Packets get lost. TCP handles that in two main ways.
+
+### Retransmission timeout
+
+The sender starts a timer for unacknowledged data, called the **retransmission timeout
+(RTO)**. If the ACK doesn't arrive before the timer fires, the sender assumes the
+segment (or its ACK) was lost and resends the earliest unacknowledged segment. The RTO
+is not a fixed constant: the stack continuously estimates round-trip time (RTT) and
+its variation, then backs off exponentially when retransmissions fail again.
+
+### Fast retransmit
+
+Waiting for a timeout is slow. Because ACKs are cumulative, a receiver that gets
+sequence numbers after a gap will keep sending duplicate ACKs for the last byte it
+received in order. Three duplicate ACKs are a strong signal that a specific segment was
+lost while later segments are still getting through. The sender can then retransmit
+that segment immediately — **fast retransmit** — and with SACK it knows exactly which
+ranges made it and avoids resending data the receiver already has.
+
+Reliability in TCP is therefore not "never lose data", but "detect gaps, retransmit
+until they're filled, and never hand the application bytes out of order".
+
+## Flow control: don't overflow the receiver
+
+A receiver has a finite buffer. If the sender transmits faster than the application
+reads, bytes pile up until the buffer overflows and data has to be dropped. TCP avoids
+this with **flow control**.
+
+Every ACK advertises a **receive window (rwnd)** — how much buffer space the receiver
+currently has available. The sender may only have this many unacknowledged bytes in
+flight. As the application reads data, the advertised window grows; if the buffer
+fills, the window shrinks. When it reaches zero, the sender pauses and sends periodic
+**window probes** until space opens up again.
+
+Flow control is per-connection and protects the **receiver**. It says nothing about
+whether the network between the two hosts can handle that rate.
+
+## Congestion control: don't overwhelm the network
+
+The network is shared. Routers have queues and buffers; if everyone sends as fast as
+possible, queues overflow, packets drop, retransmissions add more load, and the
+connection collapses into congestion collapse. TCP's **congestion control** treats
+packet loss as a signal that the path is overloaded and adjusts a sender-side limit
+called the **congestion window (cwnd)**.
+
+The sender's effective sending limit is the smaller of the receiver's advertised
+window and its own congestion window. Classical TCP congestion control has a few
+phases:
+
+- **Slow start** — begin with a small `cwnd` (often 10 segments or a few times MSS
+  in modern stacks) and grow it roughly exponentially each RTT as ACKs come back.
+  "Slow" means starting from a small window, not growing slowly.
+- **Congestion avoidance** — once `cwnd` reaches a threshold (`ssthresh`), switch to a
+  gentler additive increase: roughly one MSS per RTT. Loss triggers a multiplicative
+  decrease. This pattern is called **AIMD** (additive increase, multiplicative
+  decrease).
+- **Fast recovery** — after a loss detected by duplicate ACKs, shrink the window and
+  continue sending new data at the reduced rate while retransmitting, instead of
+  dropping all the way back to slow start. A timeout is treated more severely.
+
+Modern Linux defaults to **CUBIC**, which uses a cubic growth curve to recover quickly
+after a loss while still probing for more capacity. **BBR** takes a different approach:
+it builds a model of bottleneck bandwidth and round-trip propagation time and paces
+sending based on that model rather than reacting to loss alone.
+
+<Note label="Mental model">
+  Flow control asks "can the receiver keep up?" Congestion control asks "can the network
+  keep up?" TCP tracks both and uses the smaller limit when deciding how many
+  unacknowledged bytes it is allowed to have in flight.
+</Note>
+
+## Closing a connection
+
+TCP connections are full-duplex, so each direction closes independently. One side
+sends a `FIN` segment to say "I have no more bytes to send." The other side ACKs it
+and can still send data in the opposite direction — a **half-closed** connection. When
+the second side is finished too, it sends its own `FIN`, which is ACKed.
+
+The side that initiates the active close typically enters **`TIME_WAIT`** for twice
+the maximum segment lifetime (`2 * MSL`). This serves two purposes: it lets delayed
+segments from the old connection expire so they can't be confused with a new one, and
+it ensures the final ACK can be retransmitted if the peer missed it. That's why busy
+servers sometimes show a lot of sockets in `TIME_WAIT` — it is normal protocol
+behavior, not necessarily a bug.
+
+If a socket receives something invalid for its current state, it may respond with
+**`RST`** and abort the connection immediately instead of a graceful FIN exchange.
+
+## Inspecting TCP in the real world
+
+You can see everything above on a local Linux machine without any extra tooling.
+
+### See sockets and state
+
+```bash
+# Listening sockets
+ss -ltnp
+
+# Established connections (and their state)
+ss -tnp state established
+
+# Everything on one port
+ss -tnp '( dport = :8080 or sport = :8080 )'
+```
+
+`ss` reads socket state from the kernel. State names like `LISTEN`, `SYN-SENT`,
+`SYN-RECV`, `ESTABLISHED`, `CLOSE-WAIT`, and `TIME-WAIT` map directly to the state
+machine we have been describing.
+
+### Watch packets on the wire
+
+```bash
+# Capture TCP traffic on an interface (any, or lo for loopback)
+sudo tcpdump -ni any 'tcp port 8080'
+
+# Avoid DNS lookups and show absolute sequence numbers
+sudo tcpdump -ni any -S 'tcp port 8080'
+```
+
+Try running a small local server, then making a request in another terminal. You
+should see the `[S]`, `[S.]`, and `[.]` flags of the handshake, the data exchange, and
+the `[F.]` segments of the teardown. Remember that on loopback the packets still go
+through the TCP stack, but they don't leave the machine.
+
+### A minimal Go TCP server
+
+Go's `net` package exposes TCP as a stream, which makes the byte-stream nature of TCP
+visible in code:
+
+```go
+package main
+
+import (
+	"io"
+	"log"
+	"net"
+)
+
+func main() {
+	ln, err := net.Listen("tcp", ":8080")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer ln.Close()
+	log.Println("listening on :8080")
+
+	for {
+		conn, err := ln.Accept()
+		if err != nil {
+			log.Println("accept:", err)
+			continue
+		}
+		go func(c net.Conn) {
+			defer c.Close()
+			// Echo bytes back as a stream — there are no message boundaries.
+			if _, err := io.Copy(c, c); err != nil {
+				log.Println("conn:", err)
+			}
+		}(conn)
+	}
+}
+```
+
+And a client that opens a connection, sends `"hello"`, and reads the echo:
+
+```go
+conn, err := net.Dial("tcp", "127.0.0.1:8080")
+if err != nil {
+	log.Fatal(err)
+}
+defer conn.Close()
+
+if _, err := conn.Write([]byte("hello")); err != nil {
+	log.Fatal(err)
+}
+
+buf := make([]byte, 5)
+if _, err := io.ReadFull(conn, buf); err != nil {
+	log.Fatal(err)
+}
+log.Printf("echo: %q", buf)
+```
+
+A single `Write` of five bytes usually becomes one segment, but the protocol never
+promises that. If you need framed messages, add a length prefix or a delimiter on top
+of the stream.
+
+### A tiny troubleshooting example
+
+Curious whether a local port is actually free before starting a server? That is the
+exact question behind my CLI [portcheck](https://github.com/0xengr/portcheck): it
+checks whether a local TCP port can be bound, watches state changes, and can run
+explicit connectivity tests with `--connect`:
+
+```bash
+portcheck 8080
+# PORT    STATUS
+# 8080    IN USE
+```
+
+Being able to observe the state machine with tools like `ss` and `tcpdump` makes TCP
+feel much less like magic — and makes debugging connection problems far faster.
+
+## Takeaways
+
+- TCP turns IP's best-effort packets into a **reliable, ordered byte stream**.
+- A connection starts with a **three-way handshake** that exchanges and acknowledges
+  initial sequence numbers.
+- **Sequence numbers count bytes**, and cumulative **ACKs** specify the next byte the
+  receiver expects.
+- **Retransmission timeout** and **fast retransmit** recover lost segments.
+- **Flow control** protects the receiver's buffer with an advertised window;
+  **congestion control** protects the network with a congestion window.
+- Connections close with **FIN/ACK** exchanges in each direction, and the active
+  closer lingers in **`TIME_WAIT`** to keep the protocol safe from old packets.
+
+The next time a request feels "slow", it might not be your code at all — it could be a
+lost segment, a full receive window, or a congestion window carefully backing off.
+Understanding the machinery is the first step toward being able to see it.

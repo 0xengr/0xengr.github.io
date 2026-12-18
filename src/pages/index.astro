@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import EmailCopy from '../components/EmailCopy.astro';
+import { SITE } from '../data/site';
+import { FEATURED_PROJECTS } from '../data/projects';
+import { getPublishedPosts } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const latestPost = posts[0];
+const morePosts = posts.slice(1, 3);
+---
+
+<BaseLayout>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">{SITE.role}</p>
+        <h1 id="hero-title">Mohammad Aman <span class="hero-slash">/</span> 0xengr</h1>
+        <p class="hero-lead">{SITE.lead}</p>
+
+        <div class="interest-list" aria-label="Interests">
+          {SITE.interests.map((interest) => <span>{interest}</span>)}
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/projects/">
+            View projects <span aria-hidden="true">→</span>
+          </a>
+          <a class="btn" href="/blogs/">Read the blog</a>
+        </div>
+
+        <div class="social-row" aria-label="Social links">
+          <a href={SITE.socials.github} target="_blank" rel="noopener noreferrer">
+            GitHub <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href={SITE.socials.x} target="_blank" rel="noopener noreferrer">
+            X <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href={SITE.socials.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href={SITE.socials.email}>
+            Email <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero-aside" aria-label="Portrait">
+        <div class="avatar-tile">
+          <img
+            src="/avatar-512.png"
+            width="188"
+            height="188"
+            alt="Illustrated portrait of Mohammad Aman wearing glasses"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="avatar-caption"><span>0xengr</span><span>no limits</span></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="projects-title">
+    <SectionHeading
+      index="01"
+      title="Selected projects"
+      id="projects-title"
+      href="/projects/"
+      linkLabel="All projects"
+    />
+    <div class="project-grid">
+      {FEATURED_PROJECTS.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="writing-title">
+    <SectionHeading
+      index="02"
+      title="Latest writing"
+      id="writing-title"
+      href="/blogs/"
+      linkLabel="All posts"
+    />
+    {
+      latestPost ? (
+        <div class="post-list">
+          <PostCard post={latestPost} featured />
+          {morePosts.map((post) => <PostCard post={post} />)}
+        </div>
+      ) : (
+        <p class="empty-state">No posts published yet. The first one is on its way.</p>
+      )
+    }
+  </section>
+
+  <section class="section" aria-labelledby="about-title">
+    <SectionHeading
+      index="03"
+      title="About"
+      id="about-title"
+      href="/about/"
+      linkLabel="More about me"
+    />
+    <div class="about-grid">
+      <div>
+        <p class="body-copy">{SITE.shortBio}</p>
+        <p class="body-copy">
+          I care about understanding systems from first principles — not just making
+          code work, but knowing why it works, where it breaks, and how to make it
+          dependable.
+        </p>
+        <div class="toolbox-list" aria-label="Tools I work with">
+          {SITE.toolbox.slice(0, 8).map((item) => <span class="tag">{item}</span>)}
+        </div>
+      </div>
+      <blockquote class="story-quote">{SITE.story}</blockquote>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="contact-title">
+    <div class="contact-card">
+      <div>
+        <h2 id="contact-title">Let's build something.</h2>
+        <p>
+          Open to conversations about backend systems, developer tooling, DevOps, and
+          hard engineering problems. Email is the fastest way to reach me.
+        </p>
+      </div>
+      <div class="contact-actions">
+        <a class="btn btn-primary" href={SITE.socials.email}>
+          Email me <span aria-hidden="true">→</span>
+        </a>
+        <EmailCopy />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

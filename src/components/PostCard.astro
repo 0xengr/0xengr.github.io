@@ -1,0 +1,33 @@
+---
+import type { BlogPost } from '../lib/posts';
+import { formatDate, formatDateIso, getReadingTime, postUrl } from '../lib/posts';
+
+interface Props {
+  post: BlogPost;
+  featured?: boolean;
+}
+
+const { post, featured = false } = Astro.props;
+const url = postUrl(post);
+const readingTime = getReadingTime(post);
+---
+
+<a class:list={['post-card', { 'post-card--featured': featured }]} href={url}>
+  <div class="post-meta">
+    <time class="post-date" datetime={formatDateIso(post.data.pubDate)}>
+      {formatDate(post.data.pubDate)}
+    </time>
+    <span>{readingTime} min read</span>
+  </div>
+  <div>
+    <h3 class="post-title">{post.data.title}</h3>
+    <p class="post-desc">{post.data.description}</p>
+    {
+      post.data.tags.length > 0 && (
+        <div class="post-tags">
+          {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+        </div>
+      )
+    }
+  </div>
+</a>

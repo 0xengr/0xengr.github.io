@@ -1,0 +1,49 @@
+---
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<article class="project-card" aria-labelledby={`project-${project.slug}`}>
+  <div class="project-card-top">
+    <span class="project-index" aria-hidden="true">{project.index}</span>
+    <div class="project-links">
+      <a
+        href={project.repo}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${project.title} source code on GitHub`}
+      >
+        source <span aria-hidden="true">↗</span>
+      </a>
+      {
+        project.live && (
+          <a
+            href={project.live}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.title} live site`}
+          >
+            live <span aria-hidden="true">↗</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  <h3 class="project-title" id={`project-${project.slug}`}>{project.title}</h3>
+  <p class="project-kind">{project.kind}</p>
+  <p class="project-desc">{project.description}</p>
+
+  <ul class="project-outcomes">
+    {project.outcomes.map((outcome) => <li>{outcome}</li>)}
+  </ul>
+
+  <div class="project-stack">
+    {project.stack.map((tech) => <span class="tag">{tech}</span>)}
+  </div>
+</article>

@@ -1,0 +1,43 @@
+---
+import { SITE } from '../data/site';
+---
+
+<span class="email-copy" data-email-copy>
+  <a class="email-link" href={SITE.socials.email}>{SITE.email}</a>
+  <button
+    class="copy-btn"
+    type="button"
+    data-copy-button
+    data-email={SITE.email}
+    aria-label="Copy email address"
+  >
+    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="5.5" y="5.5" width="8" height="8"></rect>
+      <path d="M10.5 5.5V2.5h-8v8h3"></path>
+    </svg>
+    <span data-copy-label>copy</span>
+  </button>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-button]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const email = button.dataset.email ?? '';
+      const label = button.querySelector<HTMLElement>('[data-copy-label]');
+      try {
+        await navigator.clipboard.writeText(email);
+        button.dataset.copied = 'true';
+        if (label) label.textContent = 'copied';
+        window.setTimeout(() => {
+          button.dataset.copied = 'false';
+          if (label) label.textContent = 'copy';
+        }, 1600);
+      } catch {
+        if (label) label.textContent = 'failed';
+        window.setTimeout(() => {
+          if (label) label.textContent = 'copy';
+        }, 1600);
+      }
+    });
+  });
+</script>

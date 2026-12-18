@@ -1,0 +1,119 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  formatDate,
+  formatDateIso,
+  getPublishedPosts,
+  getReadingTime,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+const readingTime = getReadingTime(post);
+const primaryTag = post.data.tags[0] ?? 'engineering';
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  publishedTime={post.data.pubDate}
+  updatedTime={post.data.updatedDate}
+  tags={[...post.data.tags]}
+>
+  <article>
+    <header class="article-head">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/blogs/">blogs</a>
+        <span class="sep" aria-hidden="true">/</span>
+        <a href="/blogs/">{primaryTag.toLowerCase()}</a>
+      </nav>
+
+      <h1 class="article-title">{post.data.title}</h1>
+      <p class="article-desc">{post.data.description}</p>
+
+      <div class="article-meta">
+        <span>By <span class="meta-strong">Mohammad Aman</span></span>
+        <span class="dot" aria-hidden="true">/</span>
+        <time datetime={formatDateIso(post.data.pubDate)}>
+          {formatDate(post.data.pubDate)}
+        </time>
+        <span class="dot" aria-hidden="true">/</span>
+        <span>{readingTime} min read</span>
+        {
+          post.data.tags.length > 0 && (
+            <>
+              <span class="dot" aria-hidden="true">/</span>
+              {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+            </>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="post-layout">
+      <div class="post-main">
+        {
+          toc.length > 0 && (
+            <details class="toc-mobile">
+              <summary>On this page</summary>
+              <nav aria-label="Table of contents (mobile)">
+                <ol class="toc-list">
+                  {toc.map((heading) => (
+                    <li class:list={[`toc-depth-${heading.depth}`]}>
+                      <a href={`#${heading.slug}`}>{heading.text}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </details>
+          )
+        }
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        <footer class="article-footer">
+          <a class="btn" href="/blogs/">
+            <span aria-hidden="true">←</span> All posts
+          </a>
+          {
+            post.data.tags.length > 0 && (
+              <div class="tag-row">
+                {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
+              </div>
+            )
+          }
+        </footer>
+      </div>
+
+      {
+        toc.length > 0 && (
+          <aside class="toc-desktop" aria-label="Table of contents">
+            <p class="toc-title">On this page</p>
+            <nav aria-label="Table of contents">
+              <ol class="toc-list">
+                {toc.map((heading) => (
+                  <li class:list={[`toc-depth-${heading.depth}`]}>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+</BaseLayout>

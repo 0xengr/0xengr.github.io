@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EmailCopy from '../components/EmailCopy.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="About"
+  description="About Mohammad Aman (0xengr), a Software Developer interested in computer science, backend engineering, system design, DevOps, FDE, and modern developer tooling."
+>
+  <header class="page-head">
+    <p class="kicker">About</p>
+    <h1 class="page-title">Mohammad Aman <span class="hero-slash">/</span> 0xengr</h1>
+    <p class="page-intro">{SITE.shortBio}</p>
+  </header>
+
+  <section class="section" aria-labelledby="bio-title">
+    <div class="about-grid">
+      <div>
+        <div class="avatar-tile" style="width: 148px; padding: 12px;">
+          <img
+            src="/avatar-512.png"
+            width="148"
+            height="148"
+            alt="Illustrated portrait of Mohammad Aman wearing glasses"
+            loading="lazy"
+          />
+        </div>
+        <p class="avatar-caption" style="display: flex; width: 148px; margin-bottom: 22px;">
+          <span>0xengr</span><span>no limits</span>
+        </p>
+
+        <div class="social-row" aria-label="Social links">
+          <a href={SITE.socials.github} target="_blank" rel="noopener noreferrer">
+            GitHub <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href={SITE.socials.x} target="_blank" rel="noopener noreferrer">
+            X <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+          <a href={SITE.socials.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn <span class="arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title" id="bio-title">A stronger engineer, not just someone who writes code.</h2>
+        <p class="body-copy mt-5">
+          I'm Mohammad Aman, a Software Developer who goes by 0xengr online. I have a
+          strong interest in computer science, backend engineering, system design,
+          DevOps, Forward Deployed Engineering (FDE), and modern developer tooling.
+        </p>
+        <p class="body-copy">
+          I'm less interested in collecting frameworks than in understanding the layers
+          underneath them — how a TCP connection is established, how a retrieval
+          pipeline earns its answers, or what it takes to keep a Linux server healthy.
+          I like building small tools and learning resources that make those layers
+          visible.
+        </p>
+        <p class="body-copy">
+          Right now I'm actively working on becoming a stronger engineer rather than
+          just someone who writes code: reading, shipping, measuring, and writing down
+          what I learn along the way.
+        </p>
+
+        <h3 class="mt-8 mb-3 text-[13px] font-bold tracking-[0.12em] text-orange uppercase">
+          Why 0xengr?
+        </h3>
+        <blockquote class="story-quote">{SITE.story}</blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="focus-title">
+    <div class="section-head">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">01</span>
+        <h2 class="section-title" id="focus-title">What I work on</h2>
+      </div>
+    </div>
+    <div class="focus-grid">
+      {
+        SITE.focusAreas.map((area) => (
+          <div class="focus-card">
+            <h3>{area.title}</h3>
+            <p>{area.description}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="toolbox-title">
+    <div class="section-head">
+      <div class="section-heading">
+        <span class="section-index" aria-hidden="true">02</span>
+        <h2 class="section-title" id="toolbox-title">Toolbox</h2>
+      </div>
+    </div>
+    <p class="body-copy">
+      Languages, runtimes, and tools I reach for most often — and a few I'm still
+      exploring.
+    </p>
+    <div class="toolbox-list" aria-label="Tools I work with">
+      {SITE.toolbox.map((item) => <span class="tag">{item}</span>)}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="contact-title">
+    <div class="contact-card">
+      <div>
+        <h2 id="contact-title">Say hello.</h2>
+        <p>
+          The quickest way to reach me is email. I'm always happy to talk about
+          systems, developer tooling, and things worth building.
+        </p>
+      </div>
+      <div class="contact-actions">
+        <a class="btn btn-primary" href={SITE.socials.email}>
+          Email me <span aria-hidden="true">→</span>
+        </a>
+        <EmailCopy />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

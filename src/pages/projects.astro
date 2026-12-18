@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { SITE } from '../data/site';
+import { PROJECTS } from '../data/projects';
+---
+
+<BaseLayout
+  title="Projects"
+  description="Selected projects by Mohammad Aman (0xengr): Go CLIs, semantic book discovery, an inspectable RAG learning lab, and a hands-on Linux course for DevOps."
+>
+  <header class="page-head">
+    <p class="kicker">Projects</p>
+    <h1 class="page-title">Things I've built to understand the stack.</h1>
+    <p class="page-intro">
+      A small set of projects around networking, backend systems, retrieval, and
+      developer education. Each one started with a question about how something
+      works — and ended with a tool or lesson that makes it easier to see.
+    </p>
+  </header>
+
+  <section class="section" aria-label="All projects">
+    <div class="project-list">
+      {PROJECTS.map((project) => <ProjectCard project={project} />)}
+    </div>
+
+    <p class="body-copy mt-7">
+      More experiments, practice labs, and learning repos live on{' '}
+      <a href={SITE.socials.github} target="_blank" rel="noopener noreferrer">
+        GitHub <span aria-hidden="true">↗</span>
+      </a>
+      .
+    </p>
+  </section>
+</BaseLayout>

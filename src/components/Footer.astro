@@ -1,0 +1,30 @@
+---
+import { SITE } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container-x">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand"><span class="brand-0x">0x</span>engr — {SITE.role}</div>
+        <p class="footer-note">
+          Built with Astro, MDX, and a system monospace font. Deployed on GitHub Pages.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <a href={SITE.socials.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href={SITE.socials.x} target="_blank" rel="noopener noreferrer">X ↗</a>
+        <a href={SITE.socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+        <a href="/rss.xml">RSS</a>
+        <a href={SITE.repo} target="_blank" rel="noopener noreferrer">Source ↗</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {SITE.name}. Built from first principles.</p>
+      <p><a href={SITE.socials.email}>{SITE.email}</a></p>
+    </div>
+  </div>
+</footer>

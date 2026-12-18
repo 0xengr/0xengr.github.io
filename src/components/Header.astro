@@ -1,0 +1,57 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+
+const navItems = [
+  { href: '/projects/', label: 'Projects' },
+  { href: '/blogs/', label: 'Blogs' },
+  { href: '/about/', label: 'About' },
+];
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href);
+---
+
+<header class="site-header">
+  <div class="container-x site-header-inner">
+    <a class="brand" href="/" aria-label="Mohammad Aman (0xengr) — home">
+      <span class="brand-0x">0x</span>engr<span class="brand-cursor" aria-hidden="true"></span>
+    </a>
+
+    <div class="flex items-center gap-2 sm:gap-3">
+      <nav class="main-nav" aria-label="Main">
+        {
+          navItems.map((item, index) => (
+            <>
+              {index > 0 && <span class="nav-sep" aria-hidden="true">|</span>}
+              <a
+                class="nav-link"
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </>
+          ))
+        }
+      </nav>
+
+      <ThemeToggle />
+
+      <details class="mobile-nav">
+        <summary aria-label="Open navigation menu">menu</summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+          <a href="/rss.xml">RSS</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,334 @@
+<figure class="tcp-demo" data-tcp-demo>
+  <div class="demo-head">
+    <span class="demo-kicker">interactive</span>
+    <span class="demo-status">SYN → SYN-ACK → ACK → DATA → ACK</span>
+  </div>
+
+  <div class="demo-canvas">
+    <svg
+      viewBox="0 0 760 440"
+      role="img"
+      aria-labelledby="tcp-demo-title tcp-demo-desc"
+    >
+      <title id="tcp-demo-title">TCP three-way handshake and first data segment</title>
+      <desc id="tcp-demo-desc">
+        A sequence diagram between a client and a server: the client sends SYN, the
+        server replies SYN-ACK, the client sends ACK, then the client sends a five-byte
+        data segment and the server acknowledges it.
+      </desc>
+
+      <!-- lifelines -->
+      <line class="life-line" x1="155" y1="94" x2="155" y2="428"></line>
+      <line class="life-line" x1="605" y1="94" x2="605" y2="428"></line>
+
+      <!-- endpoint headers -->
+      <rect class="endpoint-box" x="60" y="14" width="190" height="46"></rect>
+      <text class="endpoint-label" x="155" y="43" text-anchor="middle">CLIENT</text>
+      <rect class="endpoint-box" x="510" y="14" width="190" height="46"></rect>
+      <text class="endpoint-label" x="605" y="43" text-anchor="middle">SERVER</text>
+
+      <!-- endpoint state labels -->
+      <text class="state-label" x="155" y="82" text-anchor="middle">
+        state <tspan class="state-value" data-client-state>ESTABLISHED</tspan>
+      </text>
+      <text class="state-label" x="605" y="82" text-anchor="middle">
+        state <tspan class="state-value" data-server-state>ESTABLISHED</tspan>
+      </text>
+
+      <!-- 01 · SYN -->
+      <g class="msg msg-orange" data-msg="0">
+        <line class="msg-line" x1="155" y1="132" x2="594" y2="132"></line>
+        <polygon class="msg-head" points="605,132 593,126 593,138"></polygon>
+        <circle class="msg-dot" data-dot cx="155" cy="132" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="380" y="116" text-anchor="middle">
+          SYN <tspan class="msg-sub" dx="5">seq = 1000</tspan>
+        </text>
+        <text class="msg-sub" x="380" y="152" text-anchor="middle">
+          "I want to open a connection."
+        </text>
+      </g>
+
+      <!-- 02 · SYN-ACK -->
+      <g class="msg msg-blue" data-msg="1">
+        <line class="msg-line" x1="605" y1="200" x2="166" y2="200"></line>
+        <polygon class="msg-head" points="155,200 167,194 167,206"></polygon>
+        <circle class="msg-dot" data-dot cx="605" cy="200" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="380" y="184" text-anchor="middle">
+          SYN-ACK <tspan class="msg-sub" dx="5">seq = 5000, ack = 1001</tspan>
+        </text>
+        <text class="msg-sub" x="380" y="220" text-anchor="middle">
+          "I hear you — here is my sequence number too."
+        </text>
+      </g>
+
+      <!-- 03 · ACK -->
+      <g class="msg msg-orange" data-msg="2">
+        <line class="msg-line" x1="155" y1="268" x2="594" y2="268"></line>
+        <polygon class="msg-head" points="605,268 593,262 593,274"></polygon>
+        <circle class="msg-dot" data-dot cx="155" cy="268" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="380" y="252" text-anchor="middle">
+          ACK <tspan class="msg-sub" dx="5">ack = 5001</tspan>
+        </text>
+        <text class="msg-sub" x="380" y="288" text-anchor="middle">
+          Both sides are now ESTABLISHED.
+        </text>
+      </g>
+
+      <!-- 04 · DATA -->
+      <g class="msg msg-orange" data-msg="3">
+        <line class="msg-line" x1="155" y1="336" x2="594" y2="336"></line>
+        <polygon class="msg-head" points="605,336 593,330 593,342"></polygon>
+        <circle class="msg-dot" data-dot cx="155" cy="336" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="380" y="320" text-anchor="middle">
+          DATA <tspan class="msg-sub" dx="5">seq = 1001, len = 5</tspan>
+        </text>
+        <text class="msg-sub" x="380" y="356" text-anchor="middle">
+          "hello" — the first five bytes of the stream.
+        </text>
+      </g>
+
+      <!-- 05 · ACK -->
+      <g class="msg msg-blue" data-msg="4">
+        <line class="msg-line" x1="605" y1="404" x2="166" y2="404"></line>
+        <polygon class="msg-head" points="155,404 167,398 167,410"></polygon>
+        <circle class="msg-dot" data-dot cx="605" cy="404" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="380" y="388" text-anchor="middle">
+          ACK <tspan class="msg-sub" dx="5">ack = 1006</tspan>
+        </text>
+        <text class="msg-sub" x="380" y="424" text-anchor="middle">
+          "Got all 5 bytes — next I expect sequence number 1006."
+        </text>
+      </g>
+    </svg>
+  </div>
+
+  <ol class="tcp-steps" aria-label="TCP handshake steps">
+    <li data-step="0">
+      <span class="step-num">01</span>
+      <span class="step-name">SYN</span>
+      <span>client → server</span>
+    </li>
+    <li data-step="1">
+      <span class="step-num">02</span>
+      <span class="step-name">SYN-ACK</span>
+      <span>server → client</span>
+    </li>
+    <li data-step="2">
+      <span class="step-num">03</span>
+      <span class="step-name">ACK</span>
+      <span>connection established</span>
+    </li>
+    <li data-step="3">
+      <span class="step-num">04</span>
+      <span class="step-name">DATA</span>
+      <span>client → server</span>
+    </li>
+    <li data-step="4">
+      <span class="step-num">05</span>
+      <span class="step-name">ACK</span>
+      <span>server → client</span>
+    </li>
+  </ol>
+
+  <figcaption class="demo-caption">
+    A TCP connection starts with a three-way handshake. Each side chooses an initial
+    sequence number (ISN); SYN consumes one sequence number, which is why the first
+    data byte starts at <code>1001</code>. The ACK is cumulative: <code>ack = 1006</code>
+    means “everything up to byte 1005 arrived — I am waiting for 1006 next.”
+  </figcaption>
+</figure>
+
+<script>
+  type MessageElements = {
+    group: SVGGElement;
+    dot: SVGCircleElement | null;
+    x1: number;
+    x2: number;
+  };
+
+  const STEP_MS = [1700, 1700, 1700, 1900, 1700];
+  const HOLD_MS = 2600;
+  const TOTAL_MS = STEP_MS.reduce((sum, ms) => sum + ms, 0) + HOLD_MS;
+
+  const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
+  const easeInOutCubic = (t: number) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+  function getStage(elapsed: number): { index: number; progress: number } {
+    const time = ((elapsed % TOTAL_MS) + TOTAL_MS) % TOTAL_MS;
+    let cursor = 0;
+    for (let index = 0; index < STEP_MS.length; index += 1) {
+      const duration = STEP_MS[index];
+      if (time < cursor + duration) {
+        return { index, progress: (time - cursor) / duration };
+      }
+      cursor += duration;
+    }
+    return { index: -1, progress: 1 };
+  }
+
+  function initTcpDemo(root: HTMLElement) {
+    const groups = Array.from(root.querySelectorAll<SVGGElement>('[data-msg]'));
+    const steps = Array.from(root.querySelectorAll<HTMLLIElement>('.tcp-steps li'));
+    const clientState = root.querySelector<SVGTextElement>('[data-client-state]');
+    const serverState = root.querySelector<SVGTextElement>('[data-server-state]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (groups.length === 0) return;
+
+    const messages: MessageElements[] = groups.map((group) => {
+      const line = group.querySelector<SVGLineElement>('.msg-line');
+      return {
+        group,
+        dot: group.querySelector<SVGCircleElement>('[data-dot]'),
+        x1: Number(line?.getAttribute('x1') ?? 0),
+        x2: Number(line?.getAttribute('x2') ?? 0),
+      };
+    });
+
+    let elapsed = 0;
+    let lastTimestamp = 0;
+    let rafId = 0;
+    let active = false;
+    let inView = false;
+
+    const setStates = (client: string, server: string) => {
+      if (clientState) clientState.textContent = client;
+      if (serverState) serverState.textContent = server;
+    };
+
+    const renderStatic = () => {
+      stopLoop();
+      messages.forEach(({ group, dot }) => {
+        group.style.opacity = '1';
+        if (dot) dot.style.opacity = '0';
+      });
+      setStates('ESTABLISHED', 'ESTABLISHED');
+      steps.forEach((step) => {
+        step.classList.remove('is-active');
+        step.classList.add('is-done');
+      });
+      root.dataset.anim = 'static';
+    };
+
+    const draw = (time: number) => {
+      const stage = getStage(time);
+
+      messages.forEach((message, index) => {
+        if (stage.index === -1) {
+          message.group.style.opacity = '1';
+          if (message.dot) message.dot.style.opacity = '0';
+          return;
+        }
+
+        if (index < stage.index) {
+          message.group.style.opacity = '0.55';
+          if (message.dot) message.dot.style.opacity = '0';
+          return;
+        }
+
+        if (index > stage.index) {
+          message.group.style.opacity = '0';
+          if (message.dot) message.dot.style.opacity = '0';
+          return;
+        }
+
+        message.group.style.opacity = '1';
+        const travel = clamp01((stage.progress - 0.08) / 0.62);
+        const eased = easeInOutCubic(travel);
+        if (message.dot) {
+          message.dot.style.opacity = travel > 0 && travel < 1 ? '1' : '0';
+          message.dot.setAttribute('cx', String(message.x1 + (message.x2 - message.x1) * eased));
+        }
+      });
+
+      if (stage.index === -1) {
+        setStates('ESTABLISHED', 'ESTABLISHED');
+      } else {
+        switch (stage.index) {
+          case 0:
+            setStates('SYN-SENT', stage.progress > 0.72 ? 'SYN-RECEIVED' : 'LISTEN');
+            break;
+          case 1:
+            setStates('SYN-SENT', 'SYN-RECEIVED');
+            break;
+          case 2:
+            setStates('ESTABLISHED', stage.progress > 0.72 ? 'ESTABLISHED' : 'SYN-RECEIVED');
+            break;
+          default:
+            setStates('ESTABLISHED', 'ESTABLISHED');
+        }
+      }
+
+      steps.forEach((step, index) => {
+        const isActive = stage.index === index;
+        const isDone = stage.index === -1 ? true : index < stage.index;
+        step.classList.toggle('is-active', isActive);
+        step.classList.toggle('is-done', isDone);
+      });
+    };
+
+    const tick = (now: number) => {
+      if (!active) return;
+      if (lastTimestamp === 0) lastTimestamp = now;
+      elapsed += now - lastTimestamp;
+      lastTimestamp = now;
+      draw(elapsed);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    function stopLoop() {
+      active = false;
+      window.cancelAnimationFrame(rafId);
+    }
+
+    const startLoop = () => {
+      if (active) return;
+      active = true;
+      lastTimestamp = 0;
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const sync = () => {
+      if (reduceMotion.matches) {
+        renderStatic();
+        return;
+      }
+      const shouldRun = inView && !document.hidden;
+      if (shouldRun) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        inView = Boolean(entry?.isIntersecting);
+        sync();
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(root);
+    document.addEventListener('visibilitychange', sync);
+    reduceMotion.addEventListener?.('change', () => {
+      if (reduceMotion.matches) {
+        renderStatic();
+      } else {
+        elapsed = 0;
+        draw(0);
+        sync();
+      }
+    });
+
+    if (reduceMotion.matches) {
+      renderStatic();
+    } else {
+      root.dataset.anim = 'running';
+      draw(0);
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-tcp-demo]').forEach(initTcpDemo);
+</script>
