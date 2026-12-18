@@ -3,7 +3,7 @@
 **Owner:** Mohammad Aman (`0xengr`)
 **Live URL:** https://0xengr.github.io
 **Repository:** https://github.com/0xengr/0xengr.github.io
-**Status:** Active build
+**Status:** Live — https://0xengr.github.io
 
 ---
 
@@ -448,6 +448,8 @@ Starter long-form technical article in MDX, URL `/blogs/how-tcp-works/`:
 - Repository Pages settings: Source = GitHub Actions.
 - `astro.config.mjs`: `site: "https://0xengr.github.io"`.
 - Custom domain later: add `public/CNAME` + DNS; no code changes required.
+- **Verified:** first production deployment succeeded on 2026-12-18 (GitHub Actions run
+  `50215069353`); Pages source is `GitHub Actions`, HTTPS enforced.
 
 ---
 
@@ -494,15 +496,15 @@ Starter long-form technical article in MDX, URL `/blogs/how-tcp-works/`:
 - [x] GitHub Actions Pages workflow
 - [x] `README.md` (local dev, authoring guide, deployment)
 - [x] Update `spec.md` task checklist
-- [ ] Create `0xengr/0xengr.github.io`, enable Pages, push `main`
-- [ ] Verify deployment at `https://0xengr.github.io`
+- [x] Create `0xengr/0xengr.github.io`, enable Pages, push `main`
+- [x] Verify deployment at `https://0xengr.github.io`
 
 ### T8 — Verification
 - [x] `pnpm build` passes cleanly
 - [x] Route output check (`dist/` contains all pages, rss, sitemap)
 - [x] Visual/HTML QA light + dark, mobile + desktop
 - [x] Animation behaves and respects reduced motion
-- [ ] Final acceptance criteria review
+- [x] Final acceptance criteria review
 
 ---
 
