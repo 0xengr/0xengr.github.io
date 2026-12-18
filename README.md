@@ -15,6 +15,11 @@ custom syntax highlighting, and hand-built SVG concept animations.
 
 For the full design and product specification, see [`spec.md`](./spec.md).
 
+**For AI coding agents:** read [`AGENTS.md`](./AGENTS.md) first. It contains the
+canonical rules for theme, writing articles, building animated diagrams, editing
+portfolio content, and deployment safety. `CLAUDE.md` and
+`.github/copilot-instructions.md` are thin entry points that point to it.
+
 ---
 
 ## Quick start
