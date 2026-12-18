@@ -152,7 +152,9 @@ Assets live in `public/`:
 - **Motion:** `<TcpHandshakeDemo />` is pure SVG + `requestAnimationFrame` with
   custom easing. It pauses off-screen (`IntersectionObserver`) and on hidden
   tabs, and renders a complete static diagram when
-  `prefers-reduced-motion: reduce` is set.
+  `prefers-reduced-motion: reduce` is set. It ships a mobile-first (320×460) and
+  desktop (760×440) SVG layout driven by the same animation loop, swapped by CSS
+  at 720px so phones get readable labels without horizontal scrolling.
 - **No heavy client framework:** only small inline scripts for theme toggle,
   email copy, and the TCP animation.
 

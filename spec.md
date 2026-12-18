@@ -184,6 +184,9 @@ panel so it no longer reads as a heavy black square.
 - First component: `<TcpHandshakeDemo />` — animated TCP 3-way handshake
   (SYN → SYN-ACK → ACK) followed by a data segment + ACK, with client/server
   lifelines, sequence numbers, state labels, and a step legend.
+  - Responsive: ships two SVG layouts sharing one animation loop — a 320×460
+    mobile-first viewBox with larger relative type and a 760×440 desktop
+    viewBox — swapped by CSS at `720px`. No horizontal scrolling at 320px+.
 - Theme switch: circular View Transition revealed from the toggle button, with
   a CSS color-transition fallback and instant switch for reduced motion.
 - Subtle UI transitions only (150–200ms color/border); no parallax, no libraries.

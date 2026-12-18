@@ -6,12 +6,13 @@
 
   <div class="demo-canvas">
     <svg
+      class="tcp-svg-desktop"
       viewBox="0 0 760 440"
       role="img"
-      aria-labelledby="tcp-demo-title tcp-demo-desc"
+      aria-labelledby="tcp-demo-title-desktop tcp-demo-desc-desktop"
     >
-      <title id="tcp-demo-title">TCP three-way handshake and first data segment</title>
-      <desc id="tcp-demo-desc">
+      <title id="tcp-demo-title-desktop">TCP three-way handshake and first data segment</title>
+      <desc id="tcp-demo-desc-desktop">
         A sequence diagram between a client and a server: the client sends SYN, the
         server replies SYN-ACK, the client sends ACK, then the client sends a five-byte
         data segment and the server acknowledges it.
@@ -100,6 +101,96 @@
         </text>
       </g>
     </svg>
+
+    <!-- Mobile-first layout: narrower viewBox, larger relative type, no horizontal scroll -->
+    <svg
+      class="tcp-svg-mobile"
+      viewBox="0 0 320 460"
+      role="img"
+      aria-labelledby="tcp-demo-title-mobile tcp-demo-desc-mobile"
+    >
+      <title id="tcp-demo-title-mobile">TCP three-way handshake and first data segment</title>
+      <desc id="tcp-demo-desc-mobile">
+        A sequence diagram between a client and a server: the client sends SYN, the
+        server replies SYN-ACK, the client sends ACK, then the client sends a five-byte
+        data segment and the server acknowledges it.
+      </desc>
+
+      <line class="life-line" x1="54" y1="94" x2="54" y2="448"></line>
+      <line class="life-line" x1="266" y1="94" x2="266" y2="448"></line>
+
+      <rect class="endpoint-box" x="4" y="14" width="100" height="46"></rect>
+      <text class="endpoint-label" x="54" y="43" text-anchor="middle">CLIENT</text>
+      <rect class="endpoint-box" x="216" y="14" width="100" height="46"></rect>
+      <text class="endpoint-label" x="266" y="43" text-anchor="middle">SERVER</text>
+
+      <text class="state-label" x="54" y="82" text-anchor="middle">
+        state <tspan class="state-value" data-client-state>ESTABLISHED</tspan>
+      </text>
+      <text class="state-label" x="266" y="82" text-anchor="middle">
+        state <tspan class="state-value" data-server-state>ESTABLISHED</tspan>
+      </text>
+
+      <g class="msg msg-orange" data-msg="0">
+        <line class="msg-line" x1="54" y1="132" x2="255" y2="132"></line>
+        <polygon class="msg-head" points="266,132 254,126 254,138"></polygon>
+        <circle class="msg-dot" data-dot cx="54" cy="132" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="160" y="116" text-anchor="middle">
+          SYN <tspan class="msg-sub" dx="5">seq = 1000</tspan>
+        </text>
+        <text class="msg-sub" x="160" y="152" text-anchor="middle">
+          "I want to open a connection."
+        </text>
+      </g>
+
+      <g class="msg msg-blue" data-msg="1">
+        <line class="msg-line" x1="266" y1="200" x2="65" y2="200"></line>
+        <polygon class="msg-head" points="54,200 66,194 66,206"></polygon>
+        <circle class="msg-dot" data-dot cx="266" cy="200" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="160" y="184" text-anchor="middle">
+          SYN-ACK <tspan class="msg-sub" dx="5">seq = 5000, ack = 1001</tspan>
+        </text>
+        <text class="msg-sub" x="160" y="220" text-anchor="middle">
+          "I hear you — here is my ISN."
+        </text>
+      </g>
+
+      <g class="msg msg-orange" data-msg="2">
+        <line class="msg-line" x1="54" y1="268" x2="255" y2="268"></line>
+        <polygon class="msg-head" points="266,268 254,262 254,274"></polygon>
+        <circle class="msg-dot" data-dot cx="54" cy="268" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="160" y="252" text-anchor="middle">
+          ACK <tspan class="msg-sub" dx="5">ack = 5001</tspan>
+        </text>
+        <text class="msg-sub" x="160" y="288" text-anchor="middle">
+          Both sides are now ESTABLISHED.
+        </text>
+      </g>
+
+      <g class="msg msg-orange" data-msg="3">
+        <line class="msg-line" x1="54" y1="336" x2="255" y2="336"></line>
+        <polygon class="msg-head" points="266,336 254,330 254,342"></polygon>
+        <circle class="msg-dot" data-dot cx="54" cy="336" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="160" y="320" text-anchor="middle">
+          DATA <tspan class="msg-sub" dx="5">seq = 1001, len = 5</tspan>
+        </text>
+        <text class="msg-sub" x="160" y="356" text-anchor="middle">
+          "hello" — the first 5 bytes.
+        </text>
+      </g>
+
+      <g class="msg msg-blue" data-msg="4">
+        <line class="msg-line" x1="266" y1="404" x2="65" y2="404"></line>
+        <polygon class="msg-head" points="54,404 66,398 66,410"></polygon>
+        <circle class="msg-dot" data-dot cx="266" cy="404" r="5" style="opacity: 0"></circle>
+        <text class="msg-label" x="160" y="388" text-anchor="middle">
+          ACK <tspan class="msg-sub" dx="5">ack = 1006</tspan>
+        </text>
+        <text class="msg-sub" x="160" y="424" text-anchor="middle">
+          "Got all 5 bytes — next is 1006."
+        </text>
+      </g>
+    </svg>
   </div>
 
   <ol class="tcp-steps" aria-label="TCP handshake steps">
@@ -144,6 +235,7 @@
     dot: SVGCircleElement | null;
     x1: number;
     x2: number;
+    step: number;
   };
 
   const STEP_MS = [1700, 1700, 1700, 1900, 1700];
@@ -170,8 +262,14 @@
   function initTcpDemo(root: HTMLElement) {
     const groups = Array.from(root.querySelectorAll<SVGGElement>('[data-msg]'));
     const steps = Array.from(root.querySelectorAll<HTMLLIElement>('.tcp-steps li'));
-    const clientState = root.querySelector<SVGTextElement>('[data-client-state]');
-    const serverState = root.querySelector<SVGTextElement>('[data-server-state]');
+    // Both the desktop and mobile SVGs expose the same data attributes and are
+    // animated together; CSS shows only the layout that fits the viewport.
+    const clientStates = Array.from(
+      root.querySelectorAll<SVGTextElement>('[data-client-state]'),
+    );
+    const serverStates = Array.from(
+      root.querySelectorAll<SVGTextElement>('[data-server-state]'),
+    );
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (groups.length === 0) return;
 
@@ -182,6 +280,7 @@
         dot: group.querySelector<SVGCircleElement>('[data-dot]'),
         x1: Number(line?.getAttribute('x1') ?? 0),
         x2: Number(line?.getAttribute('x2') ?? 0),
+        step: Number(group.dataset.msg ?? 0),
       };
     });
 
@@ -192,8 +291,12 @@
     let inView = false;
 
     const setStates = (client: string, server: string) => {
-      if (clientState) clientState.textContent = client;
-      if (serverState) serverState.textContent = server;
+      clientStates.forEach((node) => {
+        node.textContent = client;
+      });
+      serverStates.forEach((node) => {
+        node.textContent = server;
+      });
     };
 
     const renderStatic = () => {
@@ -213,7 +316,8 @@
     const draw = (time: number) => {
       const stage = getStage(time);
 
-      messages.forEach((message, index) => {
+      messages.forEach((message) => {
+        const index = message.step;
         if (stage.index === -1) {
           message.group.style.opacity = '1';
           if (message.dot) message.dot.style.opacity = '0';

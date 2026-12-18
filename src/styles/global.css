@@ -1710,18 +1710,54 @@ html.dark .prose pre.astro-code .line span {
 }
 
 .demo-canvas {
-  overflow-x: auto;
   padding: 12px 12px 4px;
-  scrollbar-color: var(--line-strong) transparent;
 }
 
 .tcp-demo svg {
   display: block;
   width: 100%;
-  min-width: 660px;
+  max-width: 100%;
   height: auto;
   color: var(--text);
   font-family: var(--font-mono-stack);
+}
+
+/* Two SVG layouts share one animation loop: a narrow, full-width layout for
+   phones and the original wide sequence diagram for larger screens. */
+.tcp-demo .tcp-svg-desktop {
+  display: none;
+}
+
+.tcp-demo .tcp-svg-mobile {
+  display: block;
+  max-width: 440px;
+  margin-inline: auto;
+}
+
+.tcp-demo .tcp-svg-mobile .endpoint-label {
+  font-size: 13px;
+}
+
+.tcp-demo .tcp-svg-mobile .state-label {
+  font-size: 10px;
+}
+
+.tcp-demo .tcp-svg-mobile .msg-label {
+  font-size: 13px;
+}
+
+.tcp-demo .tcp-svg-mobile .msg-sub {
+  font-size: 10.5px;
+}
+
+@media (min-width: 720px) {
+  .tcp-demo .tcp-svg-mobile {
+    display: none;
+  }
+
+  .tcp-demo .tcp-svg-desktop {
+    display: block;
+  }
 }
 
 .tcp-demo .life-line {
@@ -1887,7 +1923,11 @@ html.dark .prose pre.astro-code .line span {
   line-height: 1.6;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 719px) {
+  .demo-canvas {
+    padding: 10px 8px 4px;
+  }
+
   .tcp-steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
