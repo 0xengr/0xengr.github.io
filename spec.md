@@ -97,7 +97,7 @@ dual-theme Shiki code blocks, and hand-built SVG explainer animations.
 
 - No custom web fonts.
 - Base: `16px / 1.65`; article prose capped at ~`68ch`.
-- `h1`: bold, 2px orange left border, slight negative indent, tight line-height.
+- `h1`: bold, 3px orange left border, slight negative indent, tight line-height.
 - `h2`: bold, 1px gray underline with `text-underline-offset: 4px`.
 - `h3`: bold, slightly smaller than `h2`.
 - Small labels use uppercase + letter-spacing (`0.08em`).
@@ -108,7 +108,7 @@ dual-theme Shiki code blocks, and hand-built SVG explainer animations.
 | Token | Light | Dark |
 |---|---|---|
 | `--bg` | `#fafafa` | `#111111` |
-| `--panel` | `#f0f0f0` | `#1a1a1a` |
+| `--panel` | `#f1f1f1` | `#1a1a1a` |
 | `--code-bg` | `#ebebeb` | `#1a1a1a` |
 | `--ink` | `#111111` | `#fafafa` |
 | `--text` | `#2b2b2b` | `#e1e1e1` |
