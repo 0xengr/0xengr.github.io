@@ -141,6 +141,14 @@ Assets live in `public/`:
 - **Theme toggle:** `html.dark` class + `localStorage("theme")`; an inline boot
   script in `<head>` applies the saved/system theme before paint to avoid a
   flash. Falls back to `prefers-color-scheme`.
+- **Theme switch animation:** the toggle uses the View Transitions API to reveal
+  the new theme with a circular `clip-path` expanding from the button (560ms,
+  ease-out curve), while the sun/moon icons cross-fade and rotate. Browsers
+  without View Transitions fall back to a brief document-wide color transition;
+  reduced-motion users get an instant switch.
+- **Theme-aware avatar:** dark mode keeps the white face on a `#111` tile; light
+  mode switches the tile to `#f1f1f1` and applies `mix-blend-mode: multiply` to
+  the transparent portrait so it renders as black ink line-art on a light tile.
 - **Motion:** `<TcpHandshakeDemo />` is pure SVG + `requestAnimationFrame` with
   custom easing. It pauses off-screen (`IntersectionObserver`) and on hidden
   tabs, and renders a complete static diagram when

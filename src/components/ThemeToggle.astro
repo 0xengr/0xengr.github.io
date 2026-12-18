@@ -15,24 +15,97 @@
 </button>
 
 <script>
+  type ViewTransitionLike = {
+    ready: Promise<void>;
+    finished: Promise<void>;
+  };
+  type DocumentWithViewTransition = Document & {
+    startViewTransition?: (callback: () => void) => ViewTransitionLike;
+  };
+
   const root = document.documentElement;
   const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let isTransitioning = false;
 
   function syncToggles() {
     const isDark = root.classList.contains('dark');
-    toggles.forEach((toggle) => toggle.setAttribute('aria-pressed', String(isDark)));
+    const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+    toggles.forEach((toggle) => {
+      toggle.setAttribute('aria-pressed', String(isDark));
+      toggle.setAttribute('aria-label', label);
+      toggle.setAttribute('title', label);
+    });
+  }
+
+  function applyTheme(next: boolean) {
+    root.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('theme', next ? 'dark' : 'light');
+    } catch {
+      /* storage might be unavailable */
+    }
+    syncToggles();
+  }
+
+  function toggleWithFallback(next: boolean) {
+    if (!reduceMotion.matches) {
+      root.classList.add('theme-transition');
+      applyTheme(next);
+      window.setTimeout(() => root.classList.remove('theme-transition'), 420);
+    } else {
+      applyTheme(next);
+    }
+  }
+
+  async function toggleTheme(button: HTMLButtonElement) {
+    if (isTransitioning) return;
+
+    const next = !root.classList.contains('dark');
+    const doc = document as DocumentWithViewTransition;
+
+    if (reduceMotion.matches || typeof doc.startViewTransition !== 'function') {
+      toggleWithFallback(next);
+      return;
+    }
+
+    const rect = button.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const maxRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    isTransitioning = true;
+    const transition = doc.startViewTransition(() => applyTheme(next));
+
+    try {
+      await transition.ready;
+      root.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${maxRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 560,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+      await transition.finished;
+    } catch {
+      /* transition was skipped or interrupted — theme is already applied */
+    } finally {
+      isTransitioning = false;
+    }
   }
 
   toggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
-      const next = !root.classList.contains('dark');
-      root.classList.toggle('dark', next);
-      try {
-        localStorage.setItem('theme', next ? 'dark' : 'light');
-      } catch {
-        /* storage might be unavailable */
-      }
-      syncToggles();
+      void toggleTheme(toggle);
     });
   });
 

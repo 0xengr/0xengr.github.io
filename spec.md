@@ -128,6 +128,19 @@ Dark mode is driven by the `dark` class on `<html>`, persisted in
 `localStorage` under `theme`, with a no-flash inline boot script and a system
 preference fallback. A theme toggle lives in the header.
 
+**Theme transition:** clicking the toggle uses the View Transitions API for a
+circular `clip-path` reveal of the new theme expanding from the toggle button
+(560ms, `cubic-bezier(0.22, 1, 0.36, 1)`). The default cross-fade is disabled so
+every element — including SVG diagrams and the avatar — switches together.
+The sun/moon icons cross-fade and rotate. Browsers without View Transitions get
+a brief document-wide color transition fallback; `prefers-reduced-motion` makes
+the switch instant.
+
+**Theme-aware avatar:** in dark mode the supplied illustration shows as a white
+face on a `#111` tile; in light mode the tile becomes `#f1f1f1` and the image
+uses `mix-blend-mode: multiply`, turning it into black ink line-art on a light
+panel so it no longer reads as a heavy black square.
+
 ### 3.3 Surfaces & components
 
 - Square corners (0–2px radius at most), 1px borders, dashed dividers where
@@ -171,6 +184,8 @@ preference fallback. A theme toggle lives in the header.
 - First component: `<TcpHandshakeDemo />` — animated TCP 3-way handshake
   (SYN → SYN-ACK → ACK) followed by a data segment + ACK, with client/server
   lifelines, sequence numbers, state labels, and a step legend.
+- Theme switch: circular View Transition revealed from the toggle button, with
+  a CSS color-transition fallback and instant switch for reduced motion.
 - Subtle UI transitions only (150–200ms color/border); no parallax, no libraries.
 
 ---
@@ -203,7 +218,9 @@ URL convention: kebab-case slugs derived from the MDX filename, e.g.
    - H1 `Mohammad Aman / 0xengr` with orange left border.
    - Lead sentence, interest strip, CTA buttons (`View projects →`,
      `Read the blog`), social links (GitHub, X, LinkedIn, email with copy).
-   - Square framed avatar (black tile) on the right on desktop, stacked on mobile.
+   - Square framed avatar on the right on desktop, stacked on mobile. The tile is
+     theme-aware: white face on a dark tile in dark mode, black ink line-art on a
+     light tile in light mode.
 2. **Selected projects** — section marker `01`, heading, 2×2 grid of the 4
    projects with 2–3 outcome bullets, stack tags, repo/live links, and
    `All projects →`.
