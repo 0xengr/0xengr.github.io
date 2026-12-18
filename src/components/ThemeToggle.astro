@@ -78,6 +78,7 @@
     );
 
     isTransitioning = true;
+    root.classList.add('theme-vt');
     const transition = doc.startViewTransition(() => applyTheme(next));
 
     try {
@@ -99,6 +100,7 @@
     } catch {
       /* transition was skipped or interrupted — theme is already applied */
     } finally {
+      root.classList.remove('theme-vt');
       isTransitioning = false;
     }
   }

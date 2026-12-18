@@ -1985,6 +1985,15 @@ html.dark .prose pre.astro-code .line span {
   z-index: 2;
 }
 
+/* While a View Transition is capturing its snapshots, suppress per-element
+   CSS transitions so the "new" snapshot gets final theme values immediately.
+   The circular clip-path reveal is the only motion the user sees. */
+html.theme-vt *,
+html.theme-vt *::before,
+html.theme-vt *::after {
+  transition: none !important;
+}
+
 /* Fallback for browsers without View Transitions: briefly enable colour
    transitions across the whole document so nothing snaps abruptly. */
 html.theme-transition,
