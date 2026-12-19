@@ -58,7 +58,7 @@ test('visibility: published selection excludes drafts and sorts newest first', (
 
 test('visibility: preview includes drafts only when enabled and detects collisions', () => {
   const published = [makeEntry('published', '2026-01-01')];
-  const drafts = [makeEntry('rack-systems', '2026-02-01')];
+  const drafts = [makeEntry('rag-systems', '2026-02-01')];
 
   assert.deepEqual(
     selectVisible(published, drafts, false).map((entry) => entry.id),
@@ -66,7 +66,7 @@ test('visibility: preview includes drafts only when enabled and detects collisio
   );
   assert.deepEqual(
     selectVisible(published, drafts, true).map((entry) => entry.id),
-    ['rack-systems', 'published'],
+    ['rag-systems', 'published'],
   );
 
   assert.throws(
@@ -81,8 +81,8 @@ test('visibility: preview includes drafts only when enabled and detects collisio
 });
 
 test('paths: article and markdown routes are derived from the slug', () => {
-  assert.equal(articlePath('rack-systems'), '/blogs/rack-systems/');
-  assert.equal(articleMarkdownPath('rack-systems'), '/blogs/rack-systems.md');
+  assert.equal(articlePath('rag-systems'), '/blogs/rag-systems/');
+  assert.equal(articleMarkdownPath('rag-systems'), '/blogs/rag-systems.md');
 });
 
 test('markdown: clean export strips imports, converts Note and diagrams, keeps code', () => {
@@ -248,8 +248,8 @@ test('llms-full.txt: concatenates all visible articles newest first', () => {
 });
 
 test('ai actions: build encoded provider links with Gemini prefill and copy fallback', () => {
-  const markdownUrl = 'https://0xengr.github.io/blogs/rack-systems.md';
-  const title = 'How Rack Systems Work';
+  const markdownUrl = 'https://0xengr.github.io/blogs/rag-systems.md';
+  const title = 'How RAG Systems Work';
   const actions = buildAiActions({ title, markdownUrl });
   const get = (id: string) => {
     const action = actions.find((candidate) => candidate.id === id);
@@ -302,8 +302,8 @@ function setupDraft(root: string, slug: string, draft = true) {
 test('promotion: moves draft, sets draft false, keeps brief and sources', () => {
   const root = mkdtempSync(join(tmpdir(), 'article-promote-'));
   try {
-    const draftDir = setupDraft(root, 'rack-systems');
-    const result = promoteArticle('rack-systems', { root });
+    const draftDir = setupDraft(root, 'rag-systems');
+    const result = promoteArticle('rag-systems', { root });
 
     assert.equal(existsSync(join(draftDir, 'article.mdx')), false);
     assert.equal(existsSync(result.target), true);
@@ -319,7 +319,7 @@ test('promotion: refuses invalid slugs, missing drafts, wrong flags, and overwri
   const root = mkdtempSync(join(tmpdir(), 'article-promote-'));
   try {
     assert.throws(
-      () => promoteArticle('Rack Systems', { root }),
+      () => promoteArticle('RAG Systems', { root }),
       /Invalid article slug/,
     );
     assert.throws(

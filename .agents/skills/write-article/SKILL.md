@@ -41,8 +41,8 @@ Use what the user provides; infer safe defaults and record assumptions in
 
 Example user request:
 
-> Use write-article to draft "How rack systems work".
-> Angle: how physical racks, power, cooling, and cabling shape reliability.
+> Use write-article to draft "How RAG systems work".
+> Angle: how retrieval, ranking, context assembly, and evaluation shape answer quality.
 > Sources: <links>. Keep it in drafts; do not publish. See
 > `docs/article-request-template.md` for the full request shape.
 

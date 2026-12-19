@@ -111,20 +111,20 @@ Run pnpm test, pnpm check, and pnpm build:drafts. Stop and report for my review
 Use the write-article skill to draft a new article for 0xengr.github.io.
 
 ## Assignment
-- Working title: How Rack Systems Work
-- Working slug: how-rack-systems-work
-- Topic: How modern server racks work, from physical layout and power to cooling, cabling, and operational reliability.
-- Angle / thesis: Explain racks as an engineered system where physical layout, power delivery, airflow, and cable management directly shape reliability and failure modes — not just a metal box that holds servers.
-- Audience: Software, backend, and systems engineers who know software well but want a practical understanding of data-center and rack fundamentals.
+- Working title: How RAG Systems Work
+- Working slug: how-rag-systems-work
+- Topic: How retrieval-augmented generation (RAG) systems work, from document ingestion and retrieval to context assembly, generation, citations, evaluation, and operations.
+- Angle / thesis: Explain RAG as an end-to-end retrieval and grounding system where chunking, embeddings, ranking, context assembly, and evaluation decisions determine answer quality — not just "LLM plus vector database".
+- Audience: Software, backend, and AI engineers who know application development and want a practical understanding of production RAG fundamentals.
 - Must-answer questions:
-  1. What is a rack, and what do rack units (U), mounting rails, and form factors actually define?
-  2. How do power distribution units, power budgets, redundant feeds, and circuit limits work inside a rack?
-  3. How do airflow, front-to-back cooling, hot/cold aisles, containment, and fan behavior affect equipment health?
-  4. How should cables be organized, labeled, and routed so they stay reliable and serviceable?
-  5. What failure modes and operational checks should an engineer understand when responsible for services running in racks?
-- Non-goals: Do not turn this into a vendor buying guide or a general data-center history article.
+  1. What problem does RAG solve, and when is it a better fit than fine-tuning or a long-context prompt?
+  2. How does ingestion work: parsing, chunking, metadata, embeddings, and index maintenance?
+  3. How do retrieval strategies compare — keyword/BM25, vector search, hybrid retrieval, and reranking — and how do you choose?
+  4. How are retrieved chunks assembled into context, cited, and passed to the model while controlling cost and latency?
+  5. How do you evaluate a RAG system and diagnose common failures such as missing context, stale indexes, poor ranking, and hallucinated citations?
+- Non-goals: Do not turn this into a framework comparison or a guide to training foundation models.
 - Target length: ~4,000–6,000 words (adjust if the sources suggest otherwise).
-- Suggested tags: ["systems", "networking", "infrastructure"] — reuse existing tags where natural.
+- Suggested tags: ["ai", "rag", "backend", "systems"] — reuse existing tags where natural.
 - Description: Draft a concise 1–2 sentence description.
 - pubDate: Use today's date unless I give another date.
 - Interactive diagram: None unless you propose one first; if I approve a diagram, follow docs/diagrams.md.
@@ -141,7 +141,7 @@ Use the write-article skill to draft a new article for 0xengr.github.io.
 - Do not invent facts, numbers, benchmarks, quotes, or URLs. Flag uncertain claims for my review.
 
 ## Draft requirements
-- Create drafts/how-rack-systems-work/ with:
+- Create drafts/how-rag-systems-work/ with:
   - brief.md
   - sources.md
   - article.mdx
@@ -155,7 +155,7 @@ Use the write-article skill to draft a new article for 0xengr.github.io.
 
 ## Verification
 - Run pnpm test, pnpm check, and pnpm build:drafts.
-- Preview /blogs/how-rack-systems-work/ and /blogs/how-rack-systems-work.md.
+- Preview /blogs/how-rag-systems-work/ and /blogs/how-rag-systems-work.md.
 - Check links, code examples, light/dark rendering, mobile layout, and the clean Markdown export.
 
 ## Report back

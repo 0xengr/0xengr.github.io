@@ -23,9 +23,9 @@ with the assignment. Use the copy-paste prompt templates and fill-in guide in
 a full structured prompt, a short prompt, and a filled example:
 
 ```text
-Use write-article to draft "How rack systems work".
-Angle: how racks, power, cooling, and cabling shape reliability.
-Must answer: rack units, power budgets, airflow, cable management.
+Use write-article to draft "How RAG systems work".
+Angle: how retrieval, ranking, context assembly, and evaluation shape answer quality.
+Must answer: ingestion and chunking, retrieval strategies, context and citations, evaluation and failure modes.
 Sources: <links>. Keep it in drafts; do not publish.
 ```
 

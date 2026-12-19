@@ -45,7 +45,7 @@ Drafts live in `drafts/<slug>/` and stay unpublished until you explicitly
 approve publishing:
 
 ```text
-drafts/how-rack-systems-work/
+drafts/how-rag-systems-work/
 ├── brief.md      # angle, audience, must-answer questions, constraints, acceptance
 ├── sources.md    # provided + researched sources and claim notes
 └── article.mdx   # draft with draft: true
