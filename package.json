@@ -7,8 +7,11 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:drafts": "PREVIEW_DRAFTS=1 astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "node --test tests/theme.test.ts tests/articles.test.ts",
+    "publish:article": "node scripts/publish-article.ts",
     "astro": "astro"
   },
   "packageManager": "pnpm@12.26.0",

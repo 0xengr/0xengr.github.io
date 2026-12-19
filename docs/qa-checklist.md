@@ -5,6 +5,7 @@ Run before saying any task is complete.
 ## Automated
 
 - [ ] `pnpm check` → **0 errors / 0 warnings**
+- [ ] `pnpm test` → all theme tests pass
 - [ ] `pnpm build` → succeeds; expected routes exist: `/`, `/projects/`,
       `/blogs/`, `/about/`, post routes, `/rss.xml`, sitemap, `404.html`
 - [ ] No new warnings/errors in browser console on touched pages
@@ -29,11 +30,28 @@ Run before saying any task is complete.
 
 ## If you added/changed an article
 
-- [ ] Frontmatter validates; slug is kebab-case; no body `# H1`
+- [ ] Drafts live in `drafts/<slug>/` with `brief.md`, `sources.md`, and
+      `article.mdx`; frontmatter sets `draft: true`; slug is kebab-case; no body
+      `# H1`
+- [ ] `pnpm test`, `pnpm check`, and `pnpm build:drafts` pass; preview checked at
+      `/blogs/<slug>/`, `/blogs/<slug>.md`, `/llms.txt`, `/llms-full.txt`
+- [ ] Clean Markdown has readable Note callouts, removed imports/JSX, readable
+      diagram fallbacks, and untouched fenced code blocks
+- [ ] Article head has `rel="alternate" type="text/markdown"` and
+      `rel="describedby"` pointing to `/llms.txt`
+- [ ] Top-of-article "Ask AI about this post" actions render: ChatGPT, Claude,
+      Gemini (prefill link + copy fallback), Perplexity, Copy Markdown, Copy
+      prompt, Markdown; draft preview hides external AI links but keeps Copy
+      Markdown
+- [ ] Production `pnpm build` excludes drafts from routes, listings, home, RSS,
+      sitemap, Markdown, and llms endpoints; sitemap excludes raw Markdown/llms
+      endpoints
+- [ ] Publishing happened only after explicit user approval via
+      `pnpm publish:article <slug>`; `brief.md` + `sources.md` remain in
+      `drafts/<slug>/`; production includes the published post
 - [ ] Title/description/OG metadata correct; TOC populated from H2/H3
 - [ ] Code blocks highlighted in both themes; links resolve; RSS includes post
-      when not draft
-- [ ] Drafts (`draft: true`) excluded from routes/listings/RSS/sitemap
+      only after publication
 
 ## Guardrails
 

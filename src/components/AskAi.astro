@@ -1,0 +1,148 @@
+---
+import { SITE } from '../data/site';
+import { buildAiActions, buildArticlePrompt } from '../lib/ai-actions';
+import { articleMarkdownPath } from '../lib/articles';
+
+interface Props {
+  title: string;
+  slug: string;
+  isDraft?: boolean;
+}
+
+const { title, slug, isDraft = false } = Astro.props;
+const markdownPath = articleMarkdownPath(slug);
+const markdownUrl = new URL(markdownPath, SITE.url).href;
+const prompt = buildArticlePrompt(title, markdownUrl);
+const actions = buildAiActions({ title, markdownUrl });
+---
+
+<section class="ask-ai" aria-labelledby={`ask-ai-title-${slug}`} data-ask-ai>
+  <div class="ask-ai-head">
+    <h2 class="ask-ai-title" id={`ask-ai-title-${slug}`}>Ask AI about this post</h2>
+    <p class="ask-ai-note">
+      {isDraft
+        ? 'Draft preview: AI links appear after publication. Copy the Markdown to test locally.'
+        : 'Opens an AI tool with a prompt pointing to this article’s clean Markdown.'}
+    </p>
+  </div>
+
+  <div class="ask-ai-actions">
+    {
+      !isDraft &&
+        actions.map((action) => (
+          <a
+            class="ask-ai-btn"
+            href={action.href}
+            target={action.external ? '_blank' : undefined}
+            rel={action.external ? 'noopener noreferrer' : undefined}
+            data-ai-provider={action.id}
+            data-copy-open-prompt={
+              action.copyPromptOnOpen ? prompt : undefined
+            }
+            title={
+              action.copyPromptOnOpen
+                ? `Open ${action.label} with the prompt link (copies prompt as fallback)`
+                : undefined
+            }
+          >
+            {action.label}
+          </a>
+        ))
+    }
+    <button
+      type="button"
+      class="ask-ai-btn"
+      data-copy-markdown={markdownPath}
+      data-copy-label
+    >
+      Copy Markdown
+    </button>
+    {
+      !isDraft && (
+        <button
+          type="button"
+          class="ask-ai-btn"
+          data-copy-prompt={prompt}
+          data-copy-label
+        >
+          Copy prompt
+        </button>
+      )
+    }
+    <a class="ask-ai-btn" href={markdownPath}>Markdown</a>
+  </div>
+
+  <p class="ask-ai-status" data-ask-ai-status aria-live="polite"></p>
+</section>
+
+<script>
+  function flashLabel(button: HTMLButtonElement, label: string) {
+    const original = button.dataset.originalLabel ?? button.textContent ?? '';
+    button.dataset.originalLabel = original;
+    button.textContent = label;
+    window.setTimeout(() => {
+      button.textContent = original;
+    }, 1600);
+  }
+
+  async function copyText(text: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ask-ai]').forEach((root) => {
+    const status = root.querySelector<HTMLElement>('[data-ask-ai-status]');
+    const setStatus = (message: string) => {
+      if (status) status.textContent = message;
+    };
+
+    root
+      .querySelectorAll<HTMLButtonElement>('button[data-copy-markdown]')
+      .forEach((button) => {
+        button.addEventListener('click', async () => {
+          const path = button.dataset.copyMarkdown;
+          if (!path) return;
+          try {
+            const response = await fetch(path);
+            if (!response.ok) throw new Error('Request failed');
+            const copied = await copyText(await response.text());
+            setStatus(
+              copied
+                ? 'Markdown copied to clipboard.'
+                : 'Could not copy Markdown.',
+            );
+            flashLabel(button, copied ? 'Copied' : 'Failed');
+          } catch {
+            setStatus('Could not copy Markdown.');
+            flashLabel(button, 'Failed');
+          }
+        });
+      });
+
+    root
+      .querySelectorAll<HTMLButtonElement>('button[data-copy-prompt]')
+      .forEach((button) => {
+        button.addEventListener('click', async () => {
+          const prompt = button.dataset.copyPrompt ?? '';
+          const copied = await copyText(prompt);
+          setStatus(copied ? 'Prompt copied to clipboard.' : 'Could not copy prompt.');
+          flashLabel(button, copied ? 'Copied' : 'Failed');
+        });
+      });
+
+    root
+      .querySelectorAll<HTMLAnchorElement>('a[data-copy-open-prompt]')
+      .forEach((link) => {
+        link.addEventListener('click', () => {
+          const prompt = link.dataset.copyOpenPrompt;
+          if (!prompt) return;
+          void navigator.clipboard.writeText(prompt).catch(() => {});
+          setStatus('Prompt copied — opening Gemini.');
+        });
+      });
+  });
+</script>

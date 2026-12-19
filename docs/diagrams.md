@@ -64,6 +64,18 @@ and behave like part of the same family.
 - No autoplay-only information: the caption must explain the concept, and the
   static state must be complete.
 
+## Clean Markdown / agent fallback
+
+Every diagram must be understandable in the generated `/blogs/<slug>.md` export:
+
+- Keep a unique `<title>`, `<desc>`, and a self-contained `<figcaption>` that
+  explains the concept without watching the animation.
+- When adding a reusable explainer, add a concise description to
+  `COMPONENT_DESCRIPTIONS` in `src/lib/articles.ts` so Markdown export replaces
+  the JSX tag with readable text plus a link to the online article.
+- `<Note>` callouts and fenced code blocks are converted automatically.
+- Verify a preview build renders readable Markdown with no raw JSX tags.
+
 ## Using & documenting
 
 - In MDX: `import MyDemo from '../../components/MyDemo.astro';` then

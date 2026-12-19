@@ -8,8 +8,12 @@
   Never push to `main`, force-push, or change Pages settings without explicit
   user request or approval.
 - Workflow flow: checkout → setup pnpm/Node 24 → `pnpm install --frozen-lockfile`
-  → `pnpm check` → `pnpm build` → configure-pages → upload `dist/` → deploy-pages.
+  → `pnpm check` → `pnpm test` → `pnpm build` → configure-pages → upload
+  `dist/` → deploy-pages.
   Permissions declared: `contents: read`, `pages: write`, `id-token: write`.
+- Production deploy runs `pnpm build` without `PREVIEW_DRAFTS`; draft articles in
+  `drafts/` never publish. Never run `pnpm publish:article`, commit a draft as
+  published, or push to `main` without explicit user approval for that article.
 - Repository Pages setting must remain **Build and deployment → Source: GitHub
   Actions**.
 

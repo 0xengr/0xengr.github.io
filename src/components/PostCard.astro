@@ -1,6 +1,12 @@
 ---
 import type { BlogPost } from '../lib/posts';
-import { formatDate, formatDateIso, getReadingTime, postUrl } from '../lib/posts';
+import {
+  formatDate,
+  formatDateIso,
+  getReadingTime,
+  isDraftEntry,
+  postUrl,
+} from '../lib/posts';
 
 interface Props {
   post: BlogPost;
@@ -10,6 +16,7 @@ interface Props {
 const { post, featured = false } = Astro.props;
 const url = postUrl(post);
 const readingTime = getReadingTime(post);
+const isDraft = isDraftEntry(post);
 ---
 
 <a class:list={['post-card', { 'post-card--featured': featured }]} href={url}>
@@ -23,8 +30,9 @@ const readingTime = getReadingTime(post);
     <h3 class="post-title">{post.data.title}</h3>
     <p class="post-desc">{post.data.description}</p>
     {
-      post.data.tags.length > 0 && (
+      (isDraft || post.data.tags.length > 0) && (
         <div class="post-tags">
+          {isDraft && <span class="tag">draft</span>}
           {post.data.tags.map((tag) => <span class="tag">{tag}</span>)}
         </div>
       )

@@ -15,6 +15,8 @@
 </button>
 
 <script>
+  import { createThemeControl } from '../lib/theme';
+
   type ViewTransitionLike = {
     ready: Promise<void>;
     finished: Promise<void>;
@@ -24,48 +26,39 @@
   };
 
   const root = document.documentElement;
-  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+  const toggles = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'),
+  );
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const theme = createThemeControl({
+    root,
+    storage: {
+      setItem(key, value) {
+        window.localStorage.setItem(key, value);
+      },
+    },
+    toggles,
+  });
   let isTransitioning = false;
 
-  function syncToggles() {
-    const isDark = root.classList.contains('dark');
-    const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
-    toggles.forEach((toggle) => {
-      toggle.setAttribute('aria-pressed', String(isDark));
-      toggle.setAttribute('aria-label', label);
-      toggle.setAttribute('title', label);
-    });
-  }
-
-  function applyTheme(next: boolean) {
-    root.classList.toggle('dark', next);
-    try {
-      localStorage.setItem('theme', next ? 'dark' : 'light');
-    } catch {
-      /* storage might be unavailable */
-    }
-    syncToggles();
-  }
-
-  function toggleWithFallback(next: boolean) {
+  function applyWithFallback(next: 'dark' | 'light') {
     if (!reduceMotion.matches) {
       root.classList.add('theme-transition');
-      applyTheme(next);
+      theme.set(next);
       window.setTimeout(() => root.classList.remove('theme-transition'), 420);
     } else {
-      applyTheme(next);
+      theme.set(next);
     }
   }
 
   async function toggleTheme(button: HTMLButtonElement) {
     if (isTransitioning) return;
 
-    const next = !root.classList.contains('dark');
+    const next = theme.next();
     const doc = document as DocumentWithViewTransition;
 
     if (reduceMotion.matches || typeof doc.startViewTransition !== 'function') {
-      toggleWithFallback(next);
+      applyWithFallback(next);
       return;
     }
 
@@ -79,7 +72,7 @@
 
     isTransitioning = true;
     root.classList.add('theme-vt');
-    const transition = doc.startViewTransition(() => applyTheme(next));
+    const transition = doc.startViewTransition(() => theme.set(next));
 
     try {
       await transition.ready;
@@ -111,5 +104,5 @@
     });
   });
 
-  syncToggles();
+  theme.sync();
 </script>

@@ -15,6 +15,10 @@ Start here for every task. Read only the linked docs relevant to your change.
   Run `pnpm check` and `pnpm build` before finishing every task.
 - **Do not push to `main` or change GitHub Pages settings** without explicit user
   approval — every push auto-deploys the live site.
+- **Article publishing gate:** drafts live in `drafts/<slug>/` and stay
+  unpublished (`draft: true`) until the user explicitly approves that article.
+  Never run `pnpm publish:article`, move a draft into `src/content/blogs/`, set
+  `draft: false`, or commit/push/deploy without that approval.
 - **Stay in scope:** do not redesign the theme, add features, or introduce
   frameworks/trackers unless the user asks.
 - **Do not edit generated directories:** `dist/`, `.astro/`, `node_modules/`.
@@ -24,7 +28,7 @@ Start here for every task. Read only the linked docs relevant to your change.
 | Topic | Read this when | File |
 |---|---|---|
 | Theme, tokens, typography, components, Shiki, motion, theme switch, avatar | Touching UI, styling, tokens, components, or animations | [docs/design-system.md](docs/design-system.md) |
-| Writing blog articles (MDX, frontmatter, structure, tone, verification) | Adding or editing a post | [docs/writing-articles.md](docs/writing-articles.md) |
+| Writing blog articles (drafts, briefs, sources, approval gate, MDX, verification) | Adding or editing a post | [docs/writing-articles.md](docs/writing-articles.md) · [docs/article-request-template.md](docs/article-request-template.md) · [.agents/skills/write-article/SKILL.md](.agents/skills/write-article/SKILL.md) |
 | Building interactive SVG diagrams / explainers | Creating or changing a diagram component | [docs/diagrams.md](docs/diagrams.md) |
 | Projects, identity/bio, socials, assets, pages & routes | Updating portfolio content or adding a page | [docs/portfolio-content.md](docs/portfolio-content.md) |
 | Stack details, formatting conventions, repo layout | Adding dependencies, config, or conventions | [docs/tech-stack.md](docs/tech-stack.md) |

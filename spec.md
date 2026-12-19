@@ -126,7 +126,10 @@ dual-theme Shiki code blocks, and hand-built SVG explainer animations.
 
 Dark mode is driven by the `dark` class on `<html>`, persisted in
 `localStorage` under `theme`, with a no-flash inline boot script and a system
-preference fallback. A theme toggle lives in the header.
+preference fallback. Only `dark` and `light` are valid stored values; missing,
+invalid, or unreadable storage falls back to `prefers-color-scheme` at load
+(no live OS listener). Theme state and boot generation live in
+`src/lib/theme.ts`. A theme toggle lives in the header.
 
 **Theme transition:** clicking the toggle uses the View Transitions API for a
 circular `clip-path` reveal of the new theme expanding from the toggle button
@@ -258,9 +261,17 @@ URL convention: kebab-case slugs derived from the MDX filename, e.g.
 - H1, description, meta row (author, date, reading time, tags).
 - Desktop: article + sticky right-hand table of contents (`On this page`) built
   from H2/H3 headings. Mobile: collapsible `<details>` TOC above content.
+- Head links the clean Markdown alternate (`rel="alternate" type="text/markdown"`)
+  and the covering `/llms.txt` (`rel="describedby"`).
 - MDX-rendered body with prose styling and custom components (`Note`, diagram).
+- Top of the article body column includes the "Ask AI about this post" row:
+  ChatGPT, Claude, Gemini (best-effort prefilled link + copy fallback),
+  Perplexity, Copy Markdown, Copy prompt, and a Markdown link. Draft previews
+  hide external AI links and keep Copy Markdown.
 - Post footer: tags, `Back to all posts`, prev/next navigation optional.
-- Draft posts (`draft: true`) are excluded from routes, lists, RSS, sitemap.
+- Drafts live in the separate `drafts/` workspace and are excluded from
+  production routes, lists, RSS, sitemap, Markdown, and llms endpoints; local
+  previews may include them.
 
 ### 5.5 About (`/about`)
 
@@ -329,9 +340,13 @@ Frontmatter schema (`src/content.config.ts`, Astro glob loader + Zod):
 | `pubDate` | date | yes | ISO date `YYYY-MM-DD` |
 | `updatedDate` | date | no | Optional update timestamp |
 | `tags` | string[] | no | Defaults to `[]` |
-| `draft` | boolean | no | Defaults to `false`; hidden when true |
+| `draft` | boolean | no | Defaults to `true`; published posts must explicitly set `false` |
 
-- Slug = MDX filename without extension (kebab-case).
+- Published posts live in `src/content/blogs/*.mdx`; drafts live in
+  `drafts/<slug>/article.mdx` (separate `drafts` content collection, same
+  schema, id = folder slug). `brief.md` and `sources.md` live alongside drafts
+  and are not published.
+- Slug = MDX filename without extension for published posts (kebab-case).
 - Reading time computed from body word count (~200 wpm).
 - Posts sorted by `pubDate` descending.
 - MDX components available in posts: `Note` (callout), `TcpHandshakeDemo`.
@@ -343,10 +358,44 @@ tagline, interests, 0x story, focus areas, toolbox.
 
 ### 6.4 Authoring workflow
 
-- New post: create `src/content/blogs/<slug>.mdx` with frontmatter → rebuild/push.
-- Draft: set `draft: true`.
+- Draft: create `drafts/<slug>/` from `drafts/_template/` with `brief.md`
+  (article spec, written/edited with the agent), `sources.md` (provided +
+  researched sources and claim notes), and `article.mdx` (`draft: true`).
+  Project skill: `.agents/skills/write-article/SKILL.md`.
+- Preview: `pnpm dev` or `pnpm build:drafts` includes drafts in routes,
+  listings, Markdown, and llms endpoints. Default `pnpm build` excludes drafts
+  from routes, listings, home, RSS, sitemap, Markdown, and llms endpoints.
+- Publish: only after explicit user approval, run
+  `pnpm publish:article <slug>`. It validates the draft, moves `article.mdx` to
+  `src/content/blogs/<slug>.mdx`, sets `draft: false`, refuses to overwrite, and
+  keeps `brief.md` + `sources.md` as provenance. It never commits, pushes, or
+  deploys.
+- Agent rule: article agents never edit root `spec.md` for article content;
+  update it only when the system/product changes (schema, routes, workflow,
+  reusable component, design tokens).
 - Project changes: edit `src/data/projects.ts`.
 - Identity/social/email: edit `src/data/site.ts`.
+
+### 6.5 Machine-readable articles & AI actions
+
+Generated at build time from visible posts (published only in production; drafts
+only in preview mode):
+
+- `/llms.txt` — llms.txt v2.1 index: H1 site title, blockquote summary,
+  `Base URL`, `## Articles` linking to clean Markdown files with descriptions,
+  `## Full text` link to `/llms-full.txt`, `## Site` links.
+- `/llms-full.txt` — concatenated clean Markdown of all visible articles, newest
+  first.
+- `/blogs/<slug>.md` — clean Markdown per article: frontmatter metadata, `#`
+  title, prose and code preserved; MDX imports stripped; `<Note>` converted to
+  blockquotes; diagrams replaced with readable fallback + online link.
+- Article HTML links the Markdown alternate and `/llms.txt` describedby.
+- Sitemap excludes `/llms.txt`, `/llms-full.txt`, `/blogs/*.md`, and `/blog/`.
+- Top-of-article "Ask AI about this post" actions (reusable `AskAi.astro`
+  module): ChatGPT, Claude, Gemini (best-effort `?q=` prefill + copy fallback),
+  Perplexity, Copy Markdown, Copy prompt, Markdown link. No third-party scripts,
+  trackers, or vendor logos; links are outbound only. Draft previews hide
+  external AI links and keep Copy Markdown.
 
 ---
 
@@ -370,7 +419,13 @@ No React/Vue/Svelte, no animation libraries, no CSS-in-JS.
 
 ```text
 0xengr.github.io/
+├── .agents/skills/write-article/SKILL.md  # agent draft workflow + approval gate
 ├── .github/workflows/deploy.yml
+├── drafts/
+│   ├── README.md
+│   ├── _template/{brief.md,sources.md,article.mdx}
+│   └── <slug>/{brief.md,sources.md,article.mdx}  # unpublished workspaces
+├── scripts/publish-article.ts   # explicit promotion script
 ├── public/
 │   ├── avatar.png              # supplied illustration (original)
 │   ├── avatar-512.png
@@ -383,33 +438,45 @@ No React/Vue/Svelte, no animation libraries, no CSS-in-JS.
 │   │   ├── Header.astro
 │   │   ├── Footer.astro
 │   │   ├── ThemeToggle.astro
+│   │   ├── AskAi.astro          # top-of-article AI actions
 │   │   ├── EmailCopy.astro
 │   │   ├── ProjectCard.astro
 │   │   ├── PostCard.astro
 │   │   ├── SectionHeading.astro
 │   │   ├── TcpHandshakeDemo.astro
 │   │   └── mdx/Note.astro
-│   ├── content/blogs/how-tcp-works.mdx
-│   ├── content.config.ts
+│   ├── content/blogs/how-tcp-works.mdx   # published posts only
+│   ├── content.config.ts        # blogs + drafts collections (shared schema)
 │   ├── data/site.ts
 │   ├── data/projects.ts
 │   ├── layouts/BaseLayout.astro
-│   ├── lib/posts.ts
+│   ├── lib/
+│   │   ├── ai-actions.ts        # prompts + provider links
+│   │   ├── articles.ts          # visibility, clean Markdown, llms builders
+│   │   ├── posts.ts             # queries, dates, reading time, URLs
+│   │   └── theme.ts             # theme state, labels, boot script
 │   ├── pages/
 │   │   ├── index.astro
 │   │   ├── about.astro
 │   │   ├── projects.astro
 │   │   ├── blogs/index.astro
 │   │   ├── blogs/[slug].astro
+│   │   ├── blogs/[slug].md.ts   # clean Markdown endpoint
+│   │   ├── llms.txt.ts
+│   │   ├── llms-full.txt.ts
 │   │   ├── blog.astro            # redirect → /blogs/
 │   │   ├── 404.astro
 │   │   └── rss.xml.ts
 │   ├── styles/global.css
 │   └── themes/planetscale-{light,dark}.json
+├── tests/
+│   ├── articles.test.ts
+│   └── theme.test.ts
 ├── astro.config.mjs
 ├── package.json
 ├── pnpm-lock.yaml
 ├── tsconfig.json
+├── GLOSSARY.md
 ├── README.md
 └── spec.md
 ```

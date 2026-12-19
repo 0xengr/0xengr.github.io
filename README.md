@@ -29,40 +29,55 @@ Requirements: Node.js `>= 22.23.4` (CI uses Node 24) and pnpm `12.x`.
 
 ```bash
 pnpm install
-pnpm dev        # local dev server → http://localhost:4321
-pnpm build      # production build → dist/
-pnpm preview    # preview the production build
-pnpm check      # Astro + TypeScript diagnostics
+pnpm dev          # local dev server → http://localhost:4321 (includes drafts)
+pnpm build        # production build → dist/ (excludes drafts)
+pnpm build:drafts # local preview build including drafts
+pnpm preview      # preview the last build
+pnpm check        # Astro + TypeScript diagnostics
+pnpm test         # Node tests for theme, articles, AI links, promotion
 ```
 
 ---
 
 ## Writing a blog post
 
-Posts live in `src/content/blogs/` as `.mdx` files. The filename (without
-extension) becomes the URL slug:
+Drafts live in `drafts/<slug>/` and stay unpublished until you explicitly
+approve publishing:
 
 ```text
-src/content/blogs/how-tcp-works.mdx  →  /blogs/how-tcp-works/
+drafts/how-rack-systems-work/
+├── brief.md      # angle, audience, must-answer questions, constraints, acceptance
+├── sources.md    # provided + researched sources and claim notes
+└── article.mdx   # draft with draft: true
 ```
 
-Create a new file with this frontmatter:
+Copy `drafts/_template/` for a new draft, or invoke the project skill
+`.agents/skills/write-article/SKILL.md` (for example: "Use write-article to draft
+…; keep it in drafts; do not publish."). Copy a ready-to-fill prompt from
+[`docs/article-request-template.md`](./docs/article-request-template.md). The
+agent records sources, writes the draft, verifies it locally, and stops for your
+review. Full editorial rules live in
+[`docs/writing-articles.md`](./docs/writing-articles.md).
 
-```mdx
----
-title: "How TCP Works"
-description: "One or two sentences used for listings, SEO, and RSS."
-pubDate: 2026-12-18
-updatedDate: 2026-12-20   # optional
-tags: ["networking", "systems"]
-draft: false              # true hides it from pages, RSS, and sitemap
----
+Preview a draft with `pnpm dev` (or `pnpm build:drafts && pnpm preview`):
 
-Write the post here in Markdown/MDX.
+- HTML: `/blogs/<slug>/`
+- Clean Markdown for agents: `/blogs/<slug>.md`
+- Agent indexes: `/llms.txt` and `/llms-full.txt`
+
+Publishing is a deliberate promotion step after explicit approval:
+
+```bash
+pnpm publish:article <slug>
 ```
 
-- **Draft posts:** set `draft: true`; they are excluded from routes, listings,
-  RSS, and the sitemap.
+It moves `drafts/<slug>/article.mdx` to `src/content/blogs/<slug>.mdx`, sets
+`draft: false` (the schema default is `true`), refuses to overwrite an existing
+post, and keeps `brief.md` + `sources.md` as provenance. It never commits,
+pushes, or deploys. Published posts automatically appear on the HTML page,
+clean Markdown endpoint, `/llms.txt`, `/llms-full.txt`, RSS, and sitemap, with
+an "Ask AI about this post" row at the top of the article body.
+
 - **Reading time** is calculated automatically (~200 words per minute).
 - **Table of contents** is generated automatically from `##` and `###` headings
   on the post page.
@@ -79,7 +94,12 @@ Write the post here in Markdown/MDX.
   <TcpHandshakeDemo />
   ```
 
+  Add a readable Markdown fallback in `src/lib/articles.ts` when introducing a
+  new reusable diagram/component.
+
 - Slugs should be kebab-case. `/blog` redirects to `/blogs/`.
+- Root [`spec.md`](./spec.md) is the product/system specification — ordinary
+  article work uses the article brief instead of editing the spec.
 
 ---
 
@@ -117,21 +137,26 @@ Assets live in `public/`:
 
 ```text
 .
-├── .github/workflows/deploy.yml   # GitHub Pages deployment
+├── .github/workflows/deploy.yml   # GitHub Pages deployment (check → test → build → deploy)
+├── .agents/skills/write-article/  # Draft workflow skill with approval gate
+├── drafts/                        # Unpublished article workspaces + _template
+├── scripts/publish-article.ts     # Explicit draft → published promotion script
 ├── public/                        # static assets (avatar, icons, OG image, robots)
 ├── src/
-│   ├── components/                # Header, Footer, ThemeToggle, cards, EmailCopy, TcpHandshakeDemo
+│   ├── components/                # Header, Footer, ThemeToggle, AskAi, cards, EmailCopy, TcpHandshakeDemo
 │   │   └── mdx/Note.astro         # MDX callout component
-│   ├── content/blogs/             # MDX posts (slug = filename)
-│   ├── content.config.ts          # Content collection schema (Zod)
+│   ├── content/blogs/             # Published MDX posts (slug = filename)
+│   ├── content.config.ts          # Content collection schemas (blogs + drafts)
 │   ├── data/site.ts               # Site identity & shared content
 │   ├── data/projects.ts           # Featured projects
 │   ├── layouts/BaseLayout.astro   # HTML shell, SEO/OG meta, JSON-LD, theme boot script
-│   ├── lib/posts.ts               # Post sorting, dates, reading time, URLs
-│   ├── pages/                     # Routes: /, /projects, /blogs, /blogs/[slug], /about, /blog, /404, /rss.xml
+│   ├── lib/                       # posts, articles/Markdown/llms, ai-actions, theme
+│   ├── pages/                     # Routes incl. llms.txt, llms-full.txt, blogs/[slug].md
 │   ├── styles/global.css          # Tailwind v4 + design tokens + component/prose styles
 │   └── themes/                    # Custom Shiki themes (planetscale-light/dark)
+├── tests/                         # Node test suite (articles + theme)
 ├── astro.config.mjs               # Site URL, MDX, sitemap, Tailwind Vite plugin, Shiki dual themes
+├── GLOSSARY.md                    # Domain vocabulary
 ├── spec.md                        # Full product, design, and implementation spec
 └── README.md
 ```
@@ -162,7 +187,7 @@ Assets live in `public/`:
   desktop (760×440) SVG layout driven by the same animation loop, swapped by CSS
   at 720px so phones get readable labels without horizontal scrolling.
 - **No heavy client framework:** only small inline scripts for theme toggle,
-  email copy, and the TCP animation.
+  email copy, Ask AI copy actions, and the TCP animation.
 
 ---
 
@@ -174,8 +199,8 @@ The repository is a **GitHub user site**: `0xengr/0xengr.github.io`, served at
 Deployment is automated by [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml):
 
 1. On push to `main` (or manual `workflow_dispatch`), the build job installs
-   dependencies with pnpm, runs `pnpm check` and `pnpm build`, and uploads
-   `dist/` as the Pages artifact.
+   dependencies with pnpm, runs `pnpm check`, `pnpm test`, and `pnpm build`, and
+   uploads `dist/` as the Pages artifact.
 2. The deploy job publishes it with `actions/deploy-pages` to the
    `github-pages` environment.
 
@@ -204,8 +229,9 @@ other code changes are needed.
 ## Verification
 
 ```bash
+pnpm test    # articles + theme tests
 pnpm check   # 0 errors
-pnpm build   # generates /, /projects, /blogs, /blogs/how-tcp-works, /about, /blog, /404, /rss.xml, sitemap
+pnpm build   # generates pages, /llms.txt, /llms-full.txt, /blogs/<slug>.md, RSS, sitemap
 ```
 
 ---

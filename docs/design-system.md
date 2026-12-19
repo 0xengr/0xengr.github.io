@@ -41,12 +41,22 @@ Defined in `src/styles/global.css` (`:root`, `html.dark`, and `@theme inline`).
   hex values in components or SVG.
 - If tokens change, keep `:root`, `html.dark`, `@theme inline`, the table in
   `spec.md`, and this table in sync.
-- **Dark mode mechanism:** `html.dark` + `localStorage("theme")` + no-flash
-  inline boot script in `BaseLayout.astro`; system preference fallback.
+- **Dark mode mechanism:** `html.dark` is the live **Theme** state.
+  `src/lib/theme.ts` owns the contract: storage key `theme`, exact values
+  `dark` / `light`, system fallback via `prefers-color-scheme`, and toggle
+  labels. `buildThemeBootScript()` generates the no-flash inline boot injected
+  by `BaseLayout.astro`; `createThemeControl()` owns runtime class, persistence,
+  and toggle affordance state for `ThemeToggle.astro`.
+- Only exact stored values count. Missing, invalid, or unreadable storage falls
+  back to the system color scheme; the system preference is read at load only,
+  with no live change listener. A storage write failure must not block applying
+  the theme.
 
 ## Theme switch animation
 
 Implemented in `src/components/ThemeToggle.astro` + `src/styles/global.css`.
+`ThemeToggle.astro` is an adapter over `createThemeControl()`; keep transition
+choreography out of `src/lib/theme.ts`.
 
 - Uses the View Transitions API for a circular `clip-path` reveal expanding from
   the toggle button (560ms, `cubic-bezier(0.22, 1, 0.36, 1)`).
@@ -70,6 +80,22 @@ black line-art.
 - Keep `isolation: isolate` on `.avatar-tile` so the blend stays scoped.
 - Do not replace the avatar with the GitHub avatar, a stock image, or remove the
   light-mode treatment.
+
+## Ask AI actions
+
+- Rendered by `src/components/AskAi.astro` at the top of the article body column
+  (before the TOC and prose); styles are `.ask-ai*` inside `@layer components`
+  in `src/styles/global.css`.
+- Flat 1px bordered text buttons matching the site's terminal aesthetic — no
+  vendor logos, new icons, third-party scripts, or trackers.
+- Web providers open in a new tab with `rel="noopener noreferrer"`; Gemini uses
+  the best-effort `?q=` prefill link and copies the prompt on click as a
+  fallback because Google does not document URL prefill; Copy Markdown/Copy
+  prompt use the clipboard with a polite status message.
+- Draft preview hides external AI deep links and keeps Copy Markdown + the
+  Markdown link. Keep this behavior so unpublished URLs are never sent out.
+- Wrap buttons cleanly on mobile; keep hover/focus states consistent with `.btn`
+  and verify both themes.
 
 ## Shape & components
 

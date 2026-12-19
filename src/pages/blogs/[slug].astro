@@ -1,15 +1,18 @@
 ---
 import { render } from 'astro:content';
+import AskAi from '../../components/AskAi.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articleMarkdownPath } from '../../lib/articles';
 import {
   formatDate,
   formatDateIso,
-  getPublishedPosts,
   getReadingTime,
+  getVisiblePosts,
+  isDraftEntry,
 } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
+  const posts = await getVisiblePosts();
   return posts.map((post) => ({
     params: { slug: post.id },
     props: { post },
@@ -21,6 +24,7 @@ const { Content, headings } = await render(post);
 const toc = headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
 const readingTime = getReadingTime(post);
 const primaryTag = post.data.tags[0] ?? 'engineering';
+const isDraft = isDraftEntry(post);
 ---
 
 <BaseLayout
@@ -30,6 +34,7 @@ const primaryTag = post.data.tags[0] ?? 'engineering';
   publishedTime={post.data.pubDate}
   updatedTime={post.data.updatedDate}
   tags={[...post.data.tags]}
+  markdownPath={articleMarkdownPath(post.id)}
 >
   <article>
     <header class="article-head">
@@ -63,6 +68,8 @@ const primaryTag = post.data.tags[0] ?? 'engineering';
 
     <div class="post-layout">
       <div class="post-main">
+        <AskAi title={post.data.title} slug={post.id} isDraft={isDraft} />
+
         {
           toc.length > 0 && (
             <details class="toc-mobile">

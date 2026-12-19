@@ -6,9 +6,9 @@ import PostCard from '../components/PostCard.astro';
 import EmailCopy from '../components/EmailCopy.astro';
 import { SITE } from '../data/site';
 import { FEATURED_PROJECTS } from '../data/projects';
-import { getPublishedPosts } from '../lib/posts';
+import { getVisiblePosts } from '../lib/posts';
 
-const posts = await getPublishedPosts();
+const posts = await getVisiblePosts();
 const latestPost = posts[0];
 const morePosts = posts.slice(1, 3);
 ---

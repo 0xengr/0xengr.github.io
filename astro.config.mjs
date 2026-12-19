@@ -12,7 +12,17 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) => !page.endsWith('/blog/'),
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        if (pathname === '/blog/') return false;
+        if (pathname === '/llms.txt' || pathname === '/llms-full.txt') {
+          return false;
+        }
+        if (pathname.startsWith('/blogs/') && pathname.endsWith('.md')) {
+          return false;
+        }
+        return true;
+      },
     }),
   ],
   markdown: {
