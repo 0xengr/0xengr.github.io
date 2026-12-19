@@ -4,7 +4,6 @@ export const SITE = {
   role: 'Software Developer',
   email: 'mohammadamaan1105@gmail.com',
   url: 'https://0xengr.github.io',
-  repo: 'https://github.com/0xengr/0xengr.github.io',
   title: 'Mohammad Aman / 0xengr — Software Developer',
   description:
     'Software Developer with a strong interest in computer science, backend engineering, system design, DevOps, FDE, and modern developer tooling.',

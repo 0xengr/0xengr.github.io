@@ -25,7 +25,7 @@ Fields: `slug`, `index` (`01`–`04`), `title`, `kind`, `description`,
 ## Identity, bio, socials, toolbox — `src/data/site.ts`
 
 Single source of truth for: name, handle (`0xengr`), role (`Software Developer`),
-email (`mohammadamaan1105@gmail.com`), URL, repo, title/description, lead, short
+email (`mohammadamaan1105@gmail.com`), URL, title/description, lead, short
 bio, the 0x story, interests, social links, focus areas, toolbox.
 
 - Edit `site.ts` rather than duplicating strings in pages.
@@ -37,7 +37,7 @@ bio, the 0x story, interests, social links, focus areas, toolbox.
   - `public/og-image.png` — static 1200×630 card containing name/role/URL;
     regenerate or ask the user for a new image
   - `public/robots.txt` sitemap URL, `src/pages/blog.astro` canonical,
-    `src/data/site.ts` `url`/`repo` (for domain changes see `docs/deployment.md`)
+    `src/data/site.ts` `url` (for domain changes see `docs/deployment.md`)
   - `README.md` / `spec.md` if core facts change
 
 ## Assets — `public/`
